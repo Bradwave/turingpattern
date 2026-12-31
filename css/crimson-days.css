@@ -330,8 +330,8 @@ div.play-pause-controls {
 
 span.material-icons.button.pause {
     position: absolute;
-    visibility: hidden;
-    color: #ffffff75;
+    visibility: collapse;
+    opacity: 0;
 }
 
 span.material-icons.button.play {
@@ -343,6 +343,7 @@ div.presentation-controls {
     bottom: 0px;
     width: 100%;
     user-select: none;
+    opacity: 0;
     transition: all .3s ease-in-out;
 }
 
@@ -350,7 +351,6 @@ div.arrows {
     position: absolute;
     bottom: 10px;
     right: 10px;
-    color: #ffffff;
 }
 
 div.progress-bar {
@@ -545,4 +545,75 @@ input::-webkit-outer-spin-button, input::-webkit-inner-spin-button {
 
 input[type=number] {
     -moz-appearance: textfield;
+}
+
+/* ============================
+    3. Phones
+=============================== */
+
+/* A long formula scrolls on its own, the page does not */
+
+mjx-container[display="true"] {
+    min-width: 0 !important;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+@media (max-width: 768px), (orientation: portrait), (hover: none) {
+    .page-container {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .page-content {
+        padding: 40px 14px;
+        overflow-wrap: break-word;
+    }
+
+    h1 {
+        margin-top: 40px;
+        font-size: 32px;
+    }
+
+    div.slide {
+        padding: 5px 8px;
+    }
+
+    div.formula {
+        box-sizing: border-box;
+        max-width: 100%;
+        padding: 5px 10px;
+    }
+
+    canvas.tissue-plot {
+        max-width: 100%;
+    }
+
+    /* Across the page, wherever the word is */
+    .tooltip {
+        position: static;
+    }
+
+    .tooltip .tooltip-text {
+        box-sizing: border-box;
+        left: 14px;
+        right: 14px;
+        transform: none !important;
+    }
+
+    .tooltip .tooltip-text.top, .tooltip .tooltip-text.bottom {
+        top: auto;
+        bottom: auto;
+        margin-top: 1.6em;
+    }
+
+    .tooltip .tooltip-text::after {
+        display: none;
+    }
+
+    ol, ul {
+        padding-left: 24px;
+    }
 }

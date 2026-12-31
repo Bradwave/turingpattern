@@ -138,13 +138,11 @@ let presentationController = new function () {
     function togglePresentation(isActive) {
         presentationMode = isActive;
 
-        // Darkens or lightens the background of the body
-        document.body.style = "background: " + (presentationMode ? "var(--hidden)" : "var(--background)") + ";";
-
         // Shows or hides the controls for the presentation
-        presentationControls.style = "visibility: " + (presentationMode ? "visible" : "hidden") + ";";
-        presentationPlay.style = "visibility: " + (presentationMode ? "hidden" : "visible") + ";";
-        presentationPause.style = "visibility: " + (presentationMode ? "visible" : "hidden") + ";";
+        presentationControls.style.opacity = presentationMode ? "1" : "0";
+        presentationPlay.style.opacity = presentationMode ? "0" : "1";
+        presentationPause.style.opacity = presentationMode ? "1" : "0";
+        presentationPause.style.visibility = presentationMode ? "visible" : "collapse";
 
         if (presentationMode) {
             // If presentation mode is active, updates the slides
@@ -153,9 +151,9 @@ let presentationController = new function () {
             // Sets the hash as the currently selected slide index
             window.location.hash = currentSlideIndex;
         } else {
-            // Lightens all the slides background
+            // Shows all the slides
             slides.forEach(slide => {
-                slide.style = "background: var(--background);"
+                slide.style.opacity = "1";
             });
 
             // Deletes the hash
@@ -198,20 +196,19 @@ let presentationController = new function () {
         // Sets the hash to the currently selected slide index
         window.location.hash = currentSlideIndex;
 
-        // Sets the background of each slide dark, aside from the currently selected one
+        // Fades each slide, aside from the currently selected one
         for (let i = 0; i < slides.length; i++) {
-            slides[i].style = "background: " + (i == currentSlideIndex ? "var(--background)" : "var(--hidden)") + ";"
-                + "opacity: " + (i == currentSlideIndex ? "1" : ".5") + ";";
+            slides[i].style.opacity = i == currentSlideIndex ? "1" : ".075";
         }
 
         // Updates the progress bar
-        progressBar.style = "width: " + (currentSlideIndex / (slides.length - 1) * 100) + "%";
+        progressBar.style.width = currentSlideIndex / (slides.length - 1) * 100 + "%";
 
         // Scrolls to the correct slide position
         setTimeout(() => {
             slides[currentSlideIndex].scrollIntoView({
                 behavior: 'smooth',
-                block: 'center'
+                block: slides[currentSlideIndex].offsetHeight > window.innerHeight ? 'start' : 'center'
             });
         }, 0);
     }
