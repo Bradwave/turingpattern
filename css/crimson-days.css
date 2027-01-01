@@ -551,13 +551,11 @@ input[type=number] {
     3. Phones
 =============================== */
 
-/* A long formula scrolls on its own, the page does not */
+/* A formula is never wider than the page: see fitFormulas in index.html */
 
 mjx-container[display="true"] {
     min-width: 0 !important;
     max-width: 100%;
-    overflow-x: auto;
-    overflow-y: hidden;
 }
 
 @media (max-width: 768px), (orientation: portrait), (hover: none) {
@@ -591,6 +589,14 @@ mjx-container[display="true"] {
         max-width: 100%;
     }
 
+    ol, ul {
+        padding-left: 24px;
+    }
+}
+
+/* Also where the page is a little wider: an explanation could go past its side */
+
+@media (max-width: 1000px) {
     /* Across the page, wherever the word is */
     .tooltip {
         position: static;
@@ -611,9 +617,5 @@ mjx-container[display="true"] {
 
     .tooltip .tooltip-text::after {
         display: none;
-    }
-
-    ol, ul {
-        padding-left: 24px;
     }
 }

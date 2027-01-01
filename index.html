@@ -1404,7 +1404,19 @@
 
     <!-- MathJax -->
     <script>
+        // A formula wider than the page is made smaller, so that nothing has to scroll
+        const fitFormulas = () => {
+            const formulas = [...document.querySelectorAll('mjx-container[display="true"]')];
+            for (const formula of formulas) formula.style.fontSize = formula.dataset.size ??= formula.style.fontSize;
+            const ratios = formulas.map(formula => formula.clientWidth / formula.scrollWidth);
+            formulas.forEach((formula, i) => {
+                if (ratios[i] < 1) formula.style.fontSize = parseFloat(formula.dataset.size || 100) * ratios[i] * 0.98 + '%';
+            });
+        };
+        window.addEventListener('resize', fitFormulas);
+
         MathJax = {
+            startup: { pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(fitFormulas) },
             tex: {
                 inlineMath: [['$', '$'], ['\\(', '\\)']],
                 tags: 'ams',
