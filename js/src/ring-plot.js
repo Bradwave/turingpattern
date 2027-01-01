@@ -59,6 +59,11 @@ let ringPlot = function (idNumber, inputRing, inputOptions = []) {
         ring = inputRing;
     }
 
+    /**
+     * @returns {cellsRing} The ring of cells.
+     */
+    publicAPIs.getCells = () => ring;
+
     // Creates the plot
     publicAPIs.updatePlot(inputRing, inputOptions);
 
@@ -116,12 +121,39 @@ let ringPlot = function (idNumber, inputRing, inputOptions = []) {
         }
     }
 
+    /**
+     * Button to see the cells as an actual ring, and back.
+     */
+    const shapeButton = addShapeButton(playPause.parentElement, "Mostra come anello", "Mostra come grafico", (isOn) => {
+        isRing = isOn;
+        canvas.classList.toggle("as-ring", isRing);
+        publicAPIs.resizeCanvas();
+        publicAPIs.drawCells();
+    });
+
+    /**
+     * True if the cells are drawn as an actual ring, false for a graph.
+     */
+    let isRing = false;
+
+    /**
+     * Starts the animation, if it is paused.
+     */
+    publicAPIs.play = () => {
+        if (!isPlaying) playPause.onclick();
+    }
+
     /*_______________________________________
     |   Canvas
     */
 
     const canvas = document.getElementById("canvas-" + idNumber);
     const ctx = canvas.getContext('2d');
+
+    /**
+     * Height of the graph, in the page.
+     */
+    const graphHeight = parseFloat(canvas.style.height);
 
     /**
      * Device dpi.
@@ -196,133 +228,110 @@ let ringPlot = function (idNumber, inputRing, inputOptions = []) {
      * Draws the cells of the ring.
      */
     publicAPIs.drawCells = () => {
-        // Gets the cells of the ring
-        let cells = ring.getCells();
-
-        // Check if there are three morphogens
-        const isThree = ring.isThreeModeActive();
-
-        // Computes the width of the cells
-        let cellWidth = width / cells.length / numOfRings;
-        // Computes the width of the ring
-        let ringWidth = width / numOfRings;
-        // Computes the index of the plotted rings
-        let ringIndex = Math.floor(numOfRings / 2);
-        // Computes the vertical offset
-        let vOffset = - height * verticalOffsetScale;
-        // Number of cells
-        const numberOfCells = cells.length;
-
         // Clears the canvas
         ctx.clearRect(0, 0, width, height);
 
+        // X morphogen in red, Y in black, Z (if there is one) in grey
+        const [red, ink] = [themeColor("accent"), themeColor("primary")];
+        const morphogens = [{ name: "x", color: red, alpha: .73 }, { name: "y", color: ink, alpha: .73 }];
+        if (ring.isThreeModeActive()) {
+            morphogens.push({ name: "z", color: ink, alpha: .38 });
+        }
+
+        if (isRing) {
+            drawRing(morphogens);
+        } else {
+            drawGraph(morphogens);
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    /**
+     * Draws the ring as a graph, repeated on both sides.
+     */
+    function drawGraph(morphogens) {
+        const cells = ring.getCells();
+        const ringWidth = width / numOfRings;
+        const cellWidth = ringWidth / cells.length;
+        const ringIndex = Math.floor(numOfRings / 2);
+
         // Draws a rounded rectangle representing the ring space
-        ctx.fillStyle = "#00000010";
-        ctx.strokeStyle = "#00000000"
-        roundedRect(ringWidth * ringIndex, 0, ringWidth * ringIndex, height, 15);
+        ctx.globalAlpha = .06;
+        ctx.fillStyle = themeColor("primary");
+        roundedRect(ringWidth * ringIndex, 0, ringWidth, height, 15);
 
-        // Sets the line width
-        ctx.lineWidth = 2;
+        for (let j = 0; j < numOfRings; j++) {
+            morphogens.forEach(({ name, color, alpha }) => {
+                ctx.strokeStyle = color;
+                ctx.globalAlpha = j == ringIndex ? alpha : alpha * .34;
+                ctx.lineWidth = squared ? 3 : 2;
 
-        for (let i = 0; i < numberOfCells; i++) {
-            for (let j = 0; j < numOfRings; j++) {
-
-                // Draws the X morphogen in red 
-                ctx.strokeStyle = "#B01A00" + (j != 1 ? "40" : "bb");
-
-                ctx.beginPath();
-                ctx.moveTo(
-                    cellWidth * i + ringWidth * j,
-                    vOffset + height - cells[i].x * vScale * dpi);
-                if (squared) {
-                    ctx.lineWidth = 3;
-                    ctx.lineTo(
-                        cellWidth * (i + 1) + ringWidth * j,
-                        vOffset + height - cells[i].x * vScale * dpi);
-                } else {
-                    ctx.lineTo(
-                        cellWidth * (i + 1) + ringWidth * j,
-                        vOffset + height - cells[(i + 1) % numberOfCells].x * vScale * dpi);
-                }
-                ctx.stroke();
-
-                // Draws the Y morphogen in black
-                ctx.strokeStyle = "#000000" + (j != 1 ? "40" : "bb");
+                const y = (i) => height * (1 - verticalOffsetScale) - cells[i % cells.length][name] * vScale * dpi;
+                const x = (i) => cellWidth * i + ringWidth * j;
 
                 ctx.beginPath();
-                ctx.moveTo(
-                    cellWidth * i + ringWidth * j,
-                    vOffset + height - cells[i].y * vScale * dpi);
-                if (squared) {
-                    ctx.lineWidth = 3;
-                    ctx.lineTo(
-                        cellWidth * (i + 1) + ringWidth * j,
-                        vOffset + height - cells[i].y * vScale * dpi);
-                } else {
-                    ctx.lineTo(
-                        cellWidth * (i + 1) + ringWidth * j,
-                        vOffset + height - cells[(i + 1) % numberOfCells].y * vScale * dpi);
-                }
-                ctx.stroke();
-
-                if (isThree) {
-                    // Draws the Z morphogen in grey
-                    ctx.strokeStyle = "#000000" + (j != 1 ? "10" : "60");
-
-                    ctx.beginPath();
-                    ctx.moveTo(
-                        cellWidth * i + ringWidth * j,
-                        vOffset + height - cells[i].z * vScale * dpi);
+                ctx.moveTo(x(0), y(0));
+                for (let i = 0; i < cells.length; i++) {
                     if (squared) {
-                        ctx.lineWidth = 3;
-                        ctx.lineTo(
-                            cellWidth * (i + 1) + ringWidth * j,
-                            vOffset + height - cells[i].z * vScale * dpi);
+                        // A step for every cell
+                        ctx.lineTo(x(i), y(i));
+                        ctx.lineTo(x(i + 1), y(i));
                     } else {
-                        ctx.lineTo(
-                            cellWidth * (i + 1) + ringWidth * j,
-                            vOffset + height - cells[(i + 1) % numberOfCells].z * vScale * dpi);
+                        ctx.lineTo(x(i + 1), y(i + 1));
                     }
-                    ctx.stroke();
                 }
+                ctx.stroke();
+            });
+        }
+    }
 
-                // Draws vertical lines if the line is squared
+    /**
+     * Draws an actual ring: the concentrations go from the inner to the outer border.
+     */
+    function drawRing(morphogens) {
+        const cells = ring.getCells();
+        const outer = Math.min(width, height) / 2 - dpi;
+        const inner = outer * .4;
+
+        ctx.save();
+        ctx.translate(width / 2, height / 2);
+
+        // The space of the ring, and nothing is drawn out of it
+        ctx.beginPath();
+        ctx.arc(0, 0, outer, 0, 2 * Math.PI);
+        ctx.arc(0, 0, inner, 0, 2 * Math.PI, true);
+        ctx.globalAlpha = .06;
+        ctx.fillStyle = themeColor("primary");
+        ctx.fill();
+        ctx.clip();
+
+        // The first cell is on top
+        const angle = (i) => 2 * Math.PI * i / cells.length - Math.PI / 2;
+
+        morphogens.forEach(({ name, color, alpha }) => {
+            ctx.strokeStyle = color;
+            ctx.globalAlpha = alpha;
+            ctx.lineWidth = (squared ? 2 : 1.5) * dpi;
+
+            const radius = (i) => {
+                // The same height it has in the graph, from 0 to 1
+                const part = verticalOffsetScale + cells[i % cells.length][name] * vScale / graphHeight;
+                return inner + (outer - inner) * Math.max(-.2, Math.min(1.2, part));
+            };
+
+            ctx.beginPath();
+            for (let i = 0; i < cells.length; i++) {
                 if (squared) {
-                    ctx.lineWidth = 1;
-                    ctx.strokeStyle = "#B01A00" + (j != 1 ? "15" : "40");
-                    ctx.beginPath();
-                    ctx.moveTo(
-                        cellWidth * (i + 1) + ringWidth * j,
-                        vOffset + height - cells[i].x * vScale * dpi);
-                    ctx.lineTo(
-                        cellWidth * (i + 1) + ringWidth * j,
-                        vOffset + height - cells[(i + 1) % numberOfCells].x * vScale * dpi);
-                    ctx.stroke();
-
-                    ctx.strokeStyle = "#000000" + (j != 1 ? "15" : "40");
-                    ctx.beginPath();
-                    ctx.moveTo(
-                        cellWidth * (i + 1) + ringWidth * j,
-                        vOffset + height - cells[i].y * vScale * dpi);
-                    ctx.lineTo(
-                        cellWidth * (i + 1) + ringWidth * j,
-                        vOffset + height - cells[(i + 1) % numberOfCells].y * vScale * dpi);
-                    ctx.stroke();
-
-                    if (isThree) {
-                        ctx.strokeStyle = "#000000" + (j != 1 ? "5" : "15");
-                        ctx.beginPath();
-                        ctx.moveTo(
-                            cellWidth * (i + 1) + ringWidth * j,
-                            vOffset + height - cells[i].z * vScale * dpi);
-                        ctx.lineTo(
-                            cellWidth * (i + 1) + ringWidth * j,
-                            vOffset + height - cells[(i + 1) % numberOfCells].z * vScale * dpi);
-                        ctx.stroke();
-                    }
+                    ctx.arc(0, 0, radius(i), angle(i), angle(i + 1));
+                } else {
+                    ctx.lineTo(radius(i) * Math.cos(angle(i)), radius(i) * Math.sin(angle(i)));
                 }
             }
-        }
+            ctx.closePath();
+            ctx.stroke();
+        });
+
+        ctx.restore();
     }
 
     /**

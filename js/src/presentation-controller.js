@@ -140,9 +140,8 @@ let presentationController = new function () {
 
         // Shows or hides the controls for the presentation
         presentationControls.style.opacity = presentationMode ? "1" : "0";
-        presentationPlay.style.opacity = presentationMode ? "0" : "1";
-        presentationPause.style.opacity = presentationMode ? "1" : "0";
-        presentationPause.style.visibility = presentationMode ? "visible" : "collapse";
+        presentationPlay.hidden = presentationMode;
+        presentationPause.hidden = !presentationMode;
 
         if (presentationMode) {
             // If presentation mode is active, updates the slides

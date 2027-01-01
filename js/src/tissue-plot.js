@@ -39,6 +39,11 @@ let tissuePlot = function (idNumber, inputTissue, inputOptions = []) {
         tissue = inputTissue;
     }
 
+    /**
+     * @returns {cellsTissue} The tissue of cells.
+     */
+    publicAPIs.getCells = () => tissue;
+
     // Creates the plot
     publicAPIs.updatePlot(inputTissue, inputOptions);
 
@@ -94,6 +99,27 @@ let tissuePlot = function (idNumber, inputTissue, inputOptions = []) {
             tissue.resetCells();
             publicAPIs.drawCells();
         }
+    }
+
+    /**
+     * Button to see the tissue as the ring it is: its opposite sides touch, so it closes in a torus.
+     */
+    const shapeButton = addShapeButton(playPause.parentElement, "Mostra come anello", "Mostra come quadrato", (isOn) => {
+        torus = isOn ? new torusView(canvas) : null;
+        canvas.classList.toggle("as-torus", isOn);
+        publicAPIs.drawCells();
+    });
+
+    /**
+     * View of the torus, if the tissue is shown as a ring.
+     */
+    let torus = null;
+
+    /**
+     * Starts the animation, if it is paused.
+     */
+    publicAPIs.play = () => {
+        if (!isPlaying) playPause.onclick();
     }
 
     /*_______________________________________
@@ -188,6 +214,13 @@ let tissuePlot = function (idNumber, inputTissue, inputOptions = []) {
         // Clears the canvas
         ctx.clearRect(0, 0, width, height);
 
+        if (torus) {
+            torus.draw(ctx, grid);
+            return;
+        }
+
+        const ink = themeColor("primary");
+
         for (let i = 0; i < gridSize; i++) {
             for (let j = 0; j < gridSize; j++) {
                 const x = grid[i][j].x;
@@ -197,7 +230,8 @@ let tissuePlot = function (idNumber, inputTissue, inputOptions = []) {
                 const xPos = Math.round(i * cellSize);
                 const yPos = Math.round(j * cellSize)
 
-                ctx.fillStyle = "rgba(0, 0, 0, " + alpha + ")";
+                ctx.fillStyle = ink;
+                ctx.globalAlpha = constrain(alpha, 0, 1);
                 ctx.fillRect(
                     xPos, yPos,
                     Math.round((i + 1) * cellSize) - xPos,
@@ -205,8 +239,19 @@ let tissuePlot = function (idNumber, inputTissue, inputOptions = []) {
                 );
             }
         }
-
+        ctx.globalAlpha = 1;
     }
+
+    // The torus turns with the mouse or with a finger
+    canvas.addEventListener("pointerdown", (e) => {
+        if (torus) canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener("pointermove", (e) => {
+        if (torus && canvas.hasPointerCapture(e.pointerId)) {
+            torus.turn(e.movementX / canvas.offsetWidth, e.movementY / canvas.offsetWidth);
+            publicAPIs.drawCells();
+        }
+    });
 
     publicAPIs.resizeCanvas();
     publicAPIs.drawCells();

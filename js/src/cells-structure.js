@@ -37,6 +37,14 @@ class cellsStructure {
     nextStep() { }
 
     /**
+     * Changes the values of the model while it runs, without going back to the start.
+     * @param {*} values New values.
+     */
+    change(values) {
+        Object.assign(this, values);
+    }
+
+    /**
      * Returns the cells of the ring in the current status.
      * @returns {*} Cells of the ring.
      */

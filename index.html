@@ -13,6 +13,7 @@
 
     <link rel="icon" type="image/png" href="imgs/icon.png">
     <link rel="stylesheet" href="css/crimson-days.css">
+    <script src="js/src/theme.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/seamless-scroll-polyfill@2.1.3/lib/bundle.min.js" integrity="sha384-ljIkt2ZSvkEn20X+eR8/ZsrN0BxcAilNa62qWhOPsEAaEF6Skn+Rl6Go542gU26j" crossorigin="anonymous"></script>
 
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
@@ -1115,7 +1116,16 @@
                 <p>
                     <b>Modello generale per due morfogeni</b>
                 </p>
-                <div class="plot-container" id="plot-16" style="margin-top: 15px;">
+                <p>
+                    \[
+                    \begin{cases}
+                    \dfrac{dx_r}{dt} = \class{param}{a} x_r + \class{param}{b} y_r + \class{param}{\mu} (x_{r + 1} - 2x_r + x_{r-1}) \\[1em]
+                    \dfrac{dy_r}{dt} = \class{param}{c} x_r + \class{param}{d} y_r + \class{param}{\nu} (y_{r + 1} - 2y_r + y_{r-1})
+                    \end{cases}
+                    \]
+                </p>
+                <div class="examples" id="ring-examples"></div>
+                <div class="plot-container pinned" id="plot-16">
                     <canvas class="ring-plot" id="canvas-16" tabindex="16" style="height: 150px;"></canvas>
                     <div id="loader-16" class="plot loader"></div>
                     <div class="plot-controls">
@@ -1132,52 +1142,9 @@
                             </span>
                         </div>
                     </div>
+                    <output class="model-state" id="ring-state"></output>
                 </div>
-                <div class="input-container" id="input-container">
-                    <div>
-                        <div>
-                            #iters:
-                            <input id="iters" class="input-box" type="text" maxlength="5" value="400">
-                            v-scale:
-                            <input id="v-scale" class="input-box" type="text" maxlength="5" value="600">
-                            v-offset:
-                            <input id="v-offset" class="input-box" type="text" maxlength="5" value="0.5">
-                        </div>
-                        <div style="margin-top: 5px;">
-                            #cells:
-                            <input id="num-of-cells" class="input-box" type="text" maxlength="5" value="100">
-                            dt:
-                            <input id="dt" class="input-box" type="text" maxlength="5" value="0.05">
-                            noise:
-                            <input id="noise" class="input-box" type="text" maxlength="5" value="0.05">
-                            noise-2:
-                            <input id="noise-2" class="input-box" type="text" maxlength="5" value="0">
-                        </div>
-                        <div style="margin-top: 5px;">
-                            eq-x:
-                            <input id="eq-x" class="input-box" type="text" maxlength="5" value="0">
-                            eq-y:
-                            <input id="eq-y" class="input-box" type="text" maxlength="5" value="0">
-                            squared:
-                            <input id="squared" class="input-box" type="text" maxlength="5" value="false">
-                        </div>
-                        <div style="margin-top: 5px;">
-                            mu:
-                            <input id="mu" class="input-box" type="text" maxlength="5" value="1">
-                            nu:
-                            <input id="nu" class="input-box" type="text" maxlength="5" value="0">
-                            a:
-                            <input id="a" class="input-box" type="text" maxlength="5" value="-0.1">
-                            b:
-                            <input id="b" class="input-box" type="text" maxlength="5" value="1">
-                            c:
-                            <input id="c" class="input-box" type="text" maxlength="5" value="-1">
-                            d:
-                            <input id="d" class="input-box" type="text" maxlength="5" value="0.1">
-                        </div>
-                    </div>
-                </div>
-                <p></p>
+                <div class="model-controls" id="ring-controls"></div>
             </div>
 
             <div style="height: 50px;"></div>
@@ -1262,61 +1229,30 @@
                 </p>
             </div>
             <div class="slide">
-                <div class="plot-container" id="plot-17" style="margin-top: 15px;">
-                    <div class="canvas-container">
-                        <canvas class="tissue-plot" id="canvas-17" tabindex="17"></canvas>
-                    </div>
-                    <div id="loader-17" class="plot loader"></div>
-                    <div class="plot-controls">
-                        <div>
-                            <span class="material-icons button" id="play-pause-17">
-                                play_arrow
-                            </span>
-                            <span class="material-icons button" id="skip-17">
-                                skip_next
-                            </span>
-                            <span style="margin-right: 10px;"></span>
-                            <span class="material-icons button" id="refresh-17">
-                                refresh
-                            </span>
+                <div class="examples" id="tissue-examples"></div>
+                <div class="side-by-side">
+                    <div class="plot-container pinned" id="plot-17">
+                        <div class="canvas-container">
+                            <canvas class="tissue-plot" id="canvas-17" tabindex="17"></canvas>
+                        </div>
+                        <div id="loader-17" class="plot loader"></div>
+                        <div class="plot-controls">
+                            <div>
+                                <span class="material-icons button" id="play-pause-17">
+                                    play_arrow
+                                </span>
+                                <span class="material-icons button" id="skip-17">
+                                    skip_next
+                                </span>
+                                <span style="margin-right: 10px;"></span>
+                                <span class="material-icons button" id="refresh-17">
+                                    refresh
+                                </span>
+                            </div>
                         </div>
                     </div>
+                    <div class="model-controls" id="tissue-controls"></div>
                 </div>
-                <div class="input-container" id="input-container-2">
-                    <div>
-                        <div>
-                            #iters:
-                            <input id="t-iters" class="input-box" type="text" maxlength="5" value="inf">
-                            #cells:
-                            <input id="t-num-of-cells" class="input-box" type="text" maxlength="5" value="100">
-                            reps:
-                            <input id="t-reps" class="input-box" type="text" maxlength="5" value="5">
-                            dt:
-                            <input id="t-dt" class="input-box" type="text" maxlength="5" value="1">
-                        </div>
-                        <div style="margin-top: 5px;">
-                            eq-x:
-                            <input id="t-eq-x" class="input-box" type="text" maxlength="5" value="1">
-                            eq-y:
-                            <input id="t-eq-y" class="input-box" type="text" maxlength="5" value="0">
-                            noise:
-                            <input id="t-noise" class="input-box" type="text" maxlength="5" value="0.25">
-                            noise-2:
-                            <input id="t-noise-2" class="input-box" type="text" maxlength="5" value="0.05">
-                        </div>
-                        <div style="margin-top: 5px;">
-                            mu:
-                            <input id="t-mu" class="input-box" type="text" maxlength="5" value="1">
-                            nu:
-                            <input id="t-nu" class="input-box" type="text" maxlength="5" value="0.5">
-                            feed:
-                            <input id="t-feed" class="input-box" type="text" maxlength="5" value="0.055">
-                            kill:
-                            <input id="t-kill" class="input-box" type="text" maxlength="5" value="0.062">
-                        </div>
-                    </div>
-                </div>
-                <p></p>
             </div>
 
             <div style="height: 125px;"></div>
@@ -1378,13 +1314,15 @@
 
         </main>
 
-        <div class="play-pause-controls">
-            <span id="presentation-play" class="material-icons button play">
-                present_to_all
-            </span>
-            <span id="presentation-pause" class="material-icons button pause">
-                pause_presentation
-            </span>
+        <div class="page-buttons">
+            <button type="button" id="presentation-play" title="Presentazione (S)" aria-label="Presentazione">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3ZM12 16V9M9 11.5 12 8.5l3 3"/></svg>
+            </button>
+            <button type="button" id="presentation-pause" title="Esci dalla presentazione (S)" aria-label="Esci dalla presentazione" hidden>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3ZM10 9.5v5M14 9.5v5"/></svg>
+            </button>
+            <button data-view="theme"></button>
+            <button data-view="full"></button>
         </div>
 
         <div id="presentation-controls" class="presentation-controls">
@@ -1406,12 +1344,17 @@
     <script>
         // A formula wider than the page is made smaller, so that nothing has to scroll
         const fitFormulas = () => {
-            const formulas = [...document.querySelectorAll('mjx-container[display="true"]')];
+            const formulas = [...document.querySelectorAll('mjx-container')];
             for (const formula of formulas) formula.style.fontSize = formula.dataset.size ??= formula.style.fontSize;
-            const ratios = formulas.map(formula => formula.clientWidth / formula.scrollWidth);
-            formulas.forEach((formula, i) => {
-                if (ratios[i] < 1) formula.style.fontSize = parseFloat(formula.dataset.size || 100) * ratios[i] * 0.98 + '%';
-            });
+            // Twice: the number of a formula does not get smaller as much as the formula
+            for (let i = 0; i < 2; i++) {
+                const ratios = formulas.map(formula => formula.getAttribute('display') ?
+                    formula.clientWidth / formula.scrollWidth :
+                    formula.closest('p, li, div').clientWidth / formula.getBoundingClientRect().width);
+                formulas.forEach((formula, i) => {
+                    if (ratios[i] < 1) formula.style.fontSize = parseFloat(formula.style.fontSize || 100) * ratios[i] * 0.98 + '%';
+                });
+            }
         };
         window.addEventListener('resize', fitFormulas);
 
@@ -1429,7 +1372,9 @@
     <script src="js/src/utils.js"></script>
     <script src="js/src/cells-structure.js"></script>
     <script src="js/src/ring-plot.js"></script>
+    <script src="js/src/torus-view.js"></script>
     <script src="js/src/tissue-plot.js"></script>
+    <script src="js/src/model-controls.js"></script>
     <script src="js/src/plots-manager.js"></script>
 
 </body>

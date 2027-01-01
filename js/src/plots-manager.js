@@ -247,150 +247,197 @@ let plotsManager = new function () {
     }
 
     /*_______________________________________
-    |   Inputs for ring plots
+    |   The two models with sliders
     */
 
-    /**
-     * Ids of input boxes for the ring plot.
-     */
-    let ringIds = [
-        'iters', 'v-scale', 'v-offset',
-        'num-of-cells', 'dt', 'noise', 'noise-2',
-        'eq-x', 'eq-y', 'squared',
-        'mu', 'nu', 'a', 'b', 'c', 'd'
-    ];
+    const ringModel = plots[14], tissueModel = plots[15];
 
     /**
-     * Input boxes for ring plot.
+     * Writes the buttons of the examples: the first one has the values of the beginning.
      */
-    let ringInputs = new Map();
-
-    ringIds.forEach((id) => {
-        ringInputs.set(id, document.getElementById(id));
-    })
-
-    // Sets listeners
-    ringInputs.forEach((input) => {
-        input.onchange = () => {
-            changeRingPlot();
-        }
-    });
-
-    /**
-     * Update ring plot when input boxes change.
-     */
-    function changeRingPlot() {
-        // Checks for infinity
-        let iters = ringInputs.get('iters').value;
-        if (iters.localeCompare("inf") == 0) {
-            iters = Infinity;
-        } else {
-            iters = getInputNumber(ringInputs, 'iters')
-        }
-
-        let squared = ringInputs.get('squared').value;
-        if (squared.localeCompare("true") == 0) {
-            squared = true;
-        } else {
-            squared = false;
-            ringInputs.get('squared').value = "false";
-        }
-
-        try {
-            plots[14].updatePlot(new cellsRing({
-                maxTime: iters,
-                numberOfCells: getInputNumber(ringInputs, 'num-of-cells'),
-                dt: getInputNumber(ringInputs, 'dt'),
-                noiseFactor: getInputNumber(ringInputs, 'noise'),
-                noiseFactor2: getInputNumber(ringInputs, 'noise-2'),
-                eqX: getInputNumber(ringInputs, 'eq-x'),
-                eqY: getInputNumber(ringInputs, 'eq-y'),
-                mu: getInputNumber(ringInputs, 'mu'),
-                nu: getInputNumber(ringInputs, 'nu'),
-                a: getInputNumber(ringInputs, 'a'),
-                b: getInputNumber(ringInputs, 'b'),
-                c: getInputNumber(ringInputs, 'c'),
-                d: getInputNumber(ringInputs, 'd')
-            }), {
-                squared: squared,
-                startingPosition: getInputNumber(ringInputs, 'v-offset'),
-                verticalScale: getInputNumber(ringInputs, 'v-scale')
-            });
-        } catch (e) {
-            console.log(e);
-        }
-
-        plots[14].drawCells();
+    function addExamples(container, examples, onChoice) {
+        Object.entries(examples).forEach(([name, values], i) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = name;
+            button.setAttribute("aria-pressed", i == 0);
+            button.onclick = () => {
+                unpress(container);
+                button.setAttribute("aria-pressed", true);
+                onChoice(values);
+            };
+            container.append(button);
+        });
     }
+
+    const unpress = (container) =>
+        [...container.children].forEach(button => button.setAttribute("aria-pressed", false));
 
     /*_______________________________________
-    |   Tissue plot
+    |   Ring
     */
 
-    let tissueInputs = new Map();
+    const ringExamples = document.getElementById("ring-examples");
 
-    let tissueIds = [
-        'iters', 'num-of-cells', 'reps', 'dt',
-        'eq-x', 'eq-y', 'noise', 'noise-2',
-        'mu', 'nu', 'feed', 'kill'
-    ];
+    const ringControls = modelControls(document.getElementById("ring-controls"), {
+        "reazione": [
+            { id: "a", name: "<i>a</i>", title: "Quanto X fa crescere X", min: -4, max: 4, step: .05, value: -.1 },
+            { id: "b", name: "<i>b</i>", title: "Quanto Y fa crescere X", min: -4, max: 4, step: .05, value: 1 },
+            { id: "c", name: "<i>c</i>", title: "Quanto X fa crescere Y", min: -4, max: 4, step: .05, value: -1 },
+            { id: "d", name: "<i>d</i>", title: "Quanto Y fa crescere Y", min: -4, max: 4, step: .05, value: .1 }
+        ],
+        "diffusione": [
+            { id: "mu", name: "<i>μ</i>", title: "Diffusione di X", min: 0, max: 2, step: .05, value: 1, least: 0 },
+            { id: "nu", name: "<i>ν</i>", title: "Diffusione di Y", min: 0, max: 2, step: .05, value: 0, least: 0 },
+            { id: "noiseFactor2", name: "rumore", title: "Rumore continuo nel tempo", min: 0, max: 1, step: .01, value: 0, least: 0 }
+        ],
+        "partenza": [
+            { id: "numberOfCells", name: "cellule", title: "Numero di cellule", min: 3, max: 200, step: 1, value: 100, least: 3, most: 1000 },
+            { id: "eqX", name: "<i>X</i>", title: "Concentrazione iniziale di X", min: -1, max: 1, step: .05, value: 0 },
+            { id: "eqY", name: "<i>Y</i>", title: "Concentrazione iniziale di Y", min: -1, max: 1, step: .05, value: 0 },
+            { id: "noiseFactor", name: "rumore", title: "Rumore nella configurazione iniziale", min: 0, max: .5, step: .005, value: .05, least: 0 }
+        ],
+        "grafico": [
+            { id: "verticalScale", name: "altezza", title: "Ingrandimento verticale", min: 5, max: 1500, step: 5, value: 600, least: 1 },
+            { id: "startingPosition", name: "zero", title: "Altezza dello zero nel grafico", min: 0, max: 1, step: .05, value: .5 },
+            { id: "deltaTime", name: "<i>dt</i>", title: "Durata di un passo", min: .005, max: .1, step: .005, value: .05, least: .0001 },
+            { id: "maxTime", name: "durata", title: "Passi prima di ricominciare", min: 50, max: 3000, step: 50, value: 400, least: 1, endless: true }
+        ]
+    }, changeRing);
 
-    tissueIds.forEach((id) => {
-        tissueInputs.set(id, document.getElementById("t-" + id));
-    })
+    /**
+     * Values that need new cells.
+     */
+    const ringStart = ["numberOfCells", "eqX", "eqY", "noiseFactor"];
+    const ringModelValues = ["a", "b", "c", "d", "mu", "nu", "noiseFactor2", "deltaTime", "maxTime"];
 
-    // Sets listeners
-    tissueInputs.forEach((input) => {
-        input.onchange = () => {
-            changeTissuePlot();
+    const valuesOf = (controls, ids) => Object.fromEntries(ids.map(id => [id, controls.get(id)]));
+
+    /**
+     * Updates the ring when a slider moves, or everything when an example is chosen.
+     * @param {String} id Id of the slider, nothing for an example.
+     */
+    function changeRing(id) {
+        if (id) unpress(ringExamples);
+
+        const ring = ringModel.getCells();
+        ring.change(valuesOf(ringControls, [...ringModelValues, ...ringStart]));
+        ring.numberOfCells = Math.round(ring.numberOfCells);
+        if (!id || ringStart.includes(id)) ring.resetCells();
+
+        ringModel.updatePlot(ring, {
+            // A few cells are seen better as steps
+            squared: ring.numberOfCells <= 30,
+            startingPosition: ringControls.get("startingPosition"),
+            verticalScale: ringControls.get("verticalScale")
+        });
+        ringModel.drawCells();
+        describeRing();
+    }
+
+    /**
+     * Writes which of the cases of the page this is: of all the waves that fit in the ring, the one that grows more.
+     */
+    function describeRing() {
+        const { a, b, c, d, mu, nu, numberOfCells } = valuesOf(ringControls, ["a", "b", "c", "d", "mu", "nu", "numberOfCells"]);
+
+        let best = { growth: -Infinity };
+        for (let s = 0; s <= numberOfCells / 2; s++) {
+            const u = 4 * Math.sin(Math.PI * s / numberOfCells) ** 2;
+            const [p, q] = [a - mu * u, d - nu * u];
+            const delta = (p - q) ** 2 + 4 * b * c;
+            const growth = (p + q + (delta > 0 ? Math.sqrt(delta) : 0)) / 2;
+            if (growth > best.growth + 1e-9) best = { growth: growth, isOscillating: delta < 0, s: s };
         }
+
+        const length = best.s == 0 ? "≫ 1" : (best.s >= Math.floor(numberOfCells / 2) ? "breve" :
+            "finita (" + +(numberOfCells / best.s).toFixed(1) + " cellule)");
+        document.getElementById("ring-state").textContent =
+            "caso " + (best.isOscillating ? "oscillatorio" : "stazionario") + ", lunghezza d'onda " + length + ": "
+            + (best.growth > 1e-3 ? "instabile" : (best.growth < -1e-3 ? "stabile" : "al limite della stabilità"));
+    }
+
+    addExamples(ringExamples, {
+        "iniziale": {},
+        "stazionario, λ ≫ 1": {
+            a: 1, b: 1, c: 1, d: 1, mu: .25, nu: .25, numberOfCells: 200,
+            noiseFactor: .02, eqX: .2, eqY: .8, deltaTime: .005, maxTime: 400, verticalScale: 5, startingPosition: .1
+        },
+        "oscillatorio, λ ≫ 1": {
+            a: 1, b: 1, c: -1, d: 1, mu: .25, nu: .25, numberOfCells: 200,
+            eqX: -.3, eqY: .3, maxTime: 120, verticalScale: 5
+        },
+        "stazionario, λ breve": { a: -.75, b: 1, c: -1, d: .25, mu: 1, nu: 0, numberOfCells: 20, noiseFactor: .005, maxTime: 2400, verticalScale: 300 },
+        "stazionario, λ finita": { a: -1.9, b: 2.5, c: -1.25, d: 1.6, mu: 1, nu: .5, maxTime: 600, verticalScale: 300 }
+    }, (values) => {
+        ringControls.setAll(values);
+        changeRing();
+        ringModel.play();
     });
 
-    /**
-     * Update tissue plot when input boxes change.
-     */
-    function changeTissuePlot() {
-        // Checks for infinity
-        let iters = tissueInputs.get('iters').value;
-        if (iters.localeCompare("inf") == 0) {
-            iters = Infinity;
-        } else {
-            iters = getInputNumber(tissueInputs, 'iters')
-        }
+    describeRing();
 
-        try {
-            plots[15].updatePlot(new cellsTissue({
-                maxTime: iters,
-                numberOfCells: getInputNumber(tissueInputs, 'num-of-cells'),
-                reps: getInputNumber(tissueInputs, 'reps'),
-                dt: getInputNumber(tissueInputs, 'dt'),
-                eqX: getInputNumber(tissueInputs, 'eq-x'),
-                eqY: getInputNumber(tissueInputs, 'eq-y'),
-                noiseFactor: getInputNumber(tissueInputs, 'noise'),
-                noiseFactor2: getInputNumber(tissueInputs, 'noise-2'),
-                mu: getInputNumber(tissueInputs, 'mu'),
-                nu: getInputNumber(tissueInputs, 'nu'),
-                feed: getInputNumber(tissueInputs, 'feed'),
-                kill: getInputNumber(tissueInputs, 'kill'),
-            }), {
+    /*_______________________________________
+    |   Tissue
+    */
 
-            });
-        } catch (e) {
-            console.log(e);
-        }
+    const tissueExamples = document.getElementById("tissue-examples");
 
-        plots[15].drawCells();
-    }
+    const tissueControls = modelControls(document.getElementById("tissue-controls"), {
+        "reazione": [
+            { id: "feed", name: "<i>f</i>", title: "Feed: quanta X arriva", min: 0, max: .1, step: .001, value: .055, least: 0 },
+            { id: "kill", name: "<i>k</i>", title: "Kill: quanta Y va via", min: .03, max: .08, step: .0005, value: .062, least: 0 }
+        ],
+        "diffusione": [
+            { id: "mu", name: "<i>μ</i>", title: "Diffusione di X", min: 0, max: 1, step: .05, value: 1, least: 0 },
+            { id: "nu", name: "<i>ν</i>", title: "Diffusione di Y", min: 0, max: 1, step: .05, value: .5, least: 0 },
+            { id: "noiseFactor2", name: "rumore", title: "Rumore continuo nel tempo", min: 0, max: .2, step: .01, value: .05, least: 0 }
+        ],
+        "partenza": [
+            { id: "numberOfCells", name: "cellule", title: "Cellule per lato", min: 20, max: 200, step: 10, value: 100, least: 5, most: 400 },
+            { id: "eqX", name: "<i>X</i>", title: "Concentrazione iniziale di X", min: 0, max: 1, step: .05, value: 1, least: 0, most: 1 },
+            { id: "eqY", name: "<i>Y</i>", title: "Concentrazione iniziale di Y", min: 0, max: 1, step: .05, value: 0, least: 0, most: 1 },
+            { id: "noiseFactor", name: "rumore", title: "Rumore nella configurazione iniziale", min: 0, max: 1, step: .05, value: .25, least: 0, most: 1 }
+        ],
+        "tempo": [
+            { id: "reps", name: "velocità", title: "Passi per ogni immagine", min: 1, max: 20, step: 1, value: 5, least: 1, most: 100 },
+            { id: "deltaTime", name: "<i>Δt</i>", title: "Durata di un passo", min: .1, max: 1, step: .05, value: 1, least: .01, most: 1.2 },
+            { id: "maxTime", name: "durata", title: "Passi prima di ricominciare", min: 500, max: 20000, step: 500, value: Infinity, least: 1, endless: true }
+        ]
+    }, changeTissue);
+
+    const tissueStart = ["numberOfCells", "eqX", "eqY", "noiseFactor"];
+    const tissueModelValues = ["feed", "kill", "mu", "nu", "noiseFactor2", "reps", "deltaTime", "maxTime"];
 
     /**
-     * Converts the input value to float and sets the input box value.
-     * @param {*} id Id of the input box. 
-     * @returns Returns the float value of the input box.
+     * Updates the tissue when a slider moves, or everything when an example is chosen.
+     * @param {String} id Id of the slider, nothing for an example.
      */
-    const getInputNumber = (inputsMap, id) => {
-        let newValue = parseFloat(inputsMap.get(id).value);
-        inputsMap.get(id).value = newValue;
-        return newValue;
+    function changeTissue(id) {
+        if (id) unpress(tissueExamples);
+
+        const tissue = tissueModel.getCells();
+        tissue.change(valuesOf(tissueControls, tissueModelValues));
+        tissue.reps = Math.round(tissue.reps);
+
+        if (!id || tissueStart.includes(id)) {
+            // New cells, with the same values
+            tissueModel.updatePlot(new cellsTissue(valuesOf(tissueControls, [...tissueStart, ...tissueModelValues])));
+        }
+        tissueModel.drawCells();
     }
 
+    addExamples(tissueExamples, {
+        "iniziale": {},
+        "labirinto": { feed: .029, kill: .057, noiseFactor: .05, noiseFactor2: .01, reps: 10 },
+        "macchie": { feed: .0367, kill: .0649, noiseFactor: .05, noiseFactor2: .01, reps: 10 },
+        "buchi": { feed: .039, kill: .058, noiseFactor: .05, noiseFactor2: .01, reps: 10 }
+    }, (values) => {
+        tissueControls.setAll(values);
+        changeTissue();
+        tissueModel.play();
+    });
+
+    // On theme change
+    window.addEventListener("themechange", () => plots.forEach(plot => plot.drawCells()));
 }
