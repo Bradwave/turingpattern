@@ -1,7 +1,8 @@
 /**
  * Sliders for the two models at the end of the page.
  * @param {*} container Element where the sliders go.
- * @param {Object} groups Name of each group, and its sliders: { id, name, title, min, max, step, value }.
+ * @param {Array} groups Groups of sliders: { icon, name, sliders }. A slider is { id, name, title, min, max, step, value },
+ *                        where "name" is a letter, or there is an "icon". Names and titles are [Italian, English].
  *                        With "endless" the last position of the slider is infinity.
  * @param {Function} onChange Called with the id of what has changed.
  */
@@ -17,14 +18,15 @@ let modelControls = function (container, groups, onChange) {
      */
     let inputs = new Map();
 
-    Object.entries(groups).forEach(([name, sliders]) => {
+    groups.forEach(({ icon: groupIcon, name, sliders }) => {
         const group = document.createElement("fieldset");
-        group.innerHTML = "<legend>" + name + "</legend>";
+        const legend = document.createElement("legend");
+        group.append(legend);
+        language.write(() => legend.innerHTML = icon(groupIcon) + language.say(...name));
 
         sliders.forEach((slider) => {
             const label = document.createElement("label");
-            label.title = slider.title;
-            label.innerHTML = "<span>" + slider.name + "</span>"
+            label.innerHTML = "<span>" + (slider.icon ? icon(slider.icon) : "<i>" + slider.name + "</i>") + "</span>"
                 + "<input type='range'>"
                 + "<input class='input-box' type='text' inputmode='decimal' maxlength='6'>";
 
@@ -32,11 +34,34 @@ let modelControls = function (container, groups, onChange) {
             range.min = slider.min;
             range.max = slider.max;
             range.step = slider.step;
-            box.setAttribute("aria-label", slider.title);
+
+            // What it is, near its name: with the mouse on it, or while it changes
+            language.write(() => {
+                const title = language.say(...slider.title);
+                label.firstElementChild.dataset.title = title;
+                range.setAttribute("aria-label", title);
+                box.setAttribute("aria-label", title);
+            });
 
             inputs.set(slider.id, { ...slider, range: range, box: box });
 
+            // A finger that scrolls the page over a slider does not move it: it has to go to the side
+            let finger = null;
+            range.addEventListener("touchstart", (e) => {
+                finger = { x: e.touches[0].clientX, y: e.touches[0].clientY, isSideways: false };
+            }, { passive: true });
+            range.addEventListener("touchmove", (e) => {
+                const dx = Math.abs(e.touches[0].clientX - finger.x), dy = Math.abs(e.touches[0].clientY - finger.y);
+                if (dx > 6 && dx > dy) finger.isSideways = true;
+            }, { passive: true });
+            ["touchend", "touchcancel"].forEach(name => range.addEventListener(name, () => finger = null));
+
             range.oninput = () => {
+                if (finger && !finger.isSideways) {
+                    // Back to where it was
+                    set(slider.id, publicAPIs.get(slider.id));
+                    return;
+                }
                 set(slider.id, slider.endless && +range.value == slider.max ? Infinity : +range.value);
                 onChange(slider.id);
             };
@@ -88,7 +113,7 @@ let modelControls = function (container, groups, onChange) {
         inputs.forEach((input, id) => set(id, id in values ? values[id] : groupsValue(id)));
     }
 
-    const groupsValue = (id) => Object.values(groups).flat().find(slider => slider.id === id).value;
+    const groupsValue = (id) => groups.flatMap(group => group.sliders).find(slider => slider.id === id).value;
 
     // Returns public methods
     return publicAPIs;

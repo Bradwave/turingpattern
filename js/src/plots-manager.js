@@ -256,10 +256,13 @@ let plotsManager = new function () {
      * Writes the buttons of the examples: the first one has the values of the beginning.
      */
     function addExamples(container, examples, onChoice) {
-        Object.entries(examples).forEach(([name, values], i) => {
+        examples.forEach(({ icon: exampleIcon, name, title = name, values }, i) => {
             const button = document.createElement("button");
             button.type = "button";
-            button.textContent = name;
+            language.write(() => {
+                button.innerHTML = icon(exampleIcon) + language.say(...name);
+                button.title = language.say(...title);
+            });
             button.setAttribute("aria-pressed", i == 0);
             button.onclick = () => {
                 unpress(container);
@@ -279,31 +282,39 @@ let plotsManager = new function () {
 
     const ringExamples = document.getElementById("ring-examples");
 
-    const ringControls = modelControls(document.getElementById("ring-controls"), {
-        "reazione": [
-            { id: "a", name: "<i>a</i>", title: "Quanto X fa crescere X", min: -4, max: 4, step: .05, value: -.1 },
-            { id: "b", name: "<i>b</i>", title: "Quanto Y fa crescere X", min: -4, max: 4, step: .05, value: 1 },
-            { id: "c", name: "<i>c</i>", title: "Quanto X fa crescere Y", min: -4, max: 4, step: .05, value: -1 },
-            { id: "d", name: "<i>d</i>", title: "Quanto Y fa crescere Y", min: -4, max: 4, step: .05, value: .1 }
-        ],
-        "diffusione": [
-            { id: "mu", name: "<i>μ</i>", title: "Diffusione di X", min: 0, max: 2, step: .05, value: 1, least: 0 },
-            { id: "nu", name: "<i>ν</i>", title: "Diffusione di Y", min: 0, max: 2, step: .05, value: 0, least: 0 },
-            { id: "noiseFactor2", name: "rumore", title: "Rumore continuo nel tempo", min: 0, max: 1, step: .01, value: 0, least: 0 }
-        ],
-        "partenza": [
-            { id: "numberOfCells", name: "cellule", title: "Numero di cellule", min: 3, max: 200, step: 1, value: 100, least: 3, most: 1000 },
-            { id: "eqX", name: "<i>X</i>", title: "Concentrazione iniziale di X", min: -1, max: 1, step: .05, value: 0 },
-            { id: "eqY", name: "<i>Y</i>", title: "Concentrazione iniziale di Y", min: -1, max: 1, step: .05, value: 0 },
-            { id: "noiseFactor", name: "rumore", title: "Rumore nella configurazione iniziale", min: 0, max: .5, step: .005, value: .05, least: 0 }
-        ],
-        "grafico": [
-            { id: "verticalScale", name: "altezza", title: "Ingrandimento verticale", min: 5, max: 1500, step: 5, value: 600, least: 1 },
-            { id: "startingPosition", name: "zero", title: "Altezza dello zero nel grafico", min: 0, max: 1, step: .05, value: .5 },
-            { id: "deltaTime", name: "<i>dt</i>", title: "Durata di un passo", min: .005, max: .1, step: .005, value: .05, least: .0001 },
-            { id: "maxTime", name: "durata", title: "Passi prima di ricominciare", min: 50, max: 3000, step: 50, value: 400, least: 1, endless: true }
-        ]
-    }, changeRing);
+    const ringControls = modelControls(document.getElementById("ring-controls"), [
+        {
+            icon: "reaction", name: ["reazione", "reaction"], sliders: [
+                { id: "a", name: "a", title: ["Quanto X fa crescere X", "How much X makes X grow"], min: -4, max: 4, step: .05, value: -.1 },
+                { id: "b", name: "b", title: ["Quanto Y fa crescere X", "How much Y makes X grow"], min: -4, max: 4, step: .05, value: 1 },
+                { id: "c", name: "c", title: ["Quanto X fa crescere Y", "How much X makes Y grow"], min: -4, max: 4, step: .05, value: -1 },
+                { id: "d", name: "d", title: ["Quanto Y fa crescere Y", "How much Y makes Y grow"], min: -4, max: 4, step: .05, value: .1 }
+            ]
+        },
+        {
+            icon: "diffusion", name: ["diffusione", "diffusion"], sliders: [
+                { id: "mu", name: "μ", title: ["Diffusione di X", "Diffusion of X"], min: 0, max: 2, step: .05, value: 1, least: 0 },
+                { id: "nu", name: "ν", title: ["Diffusione di Y", "Diffusion of Y"], min: 0, max: 2, step: .05, value: 0, least: 0 },
+                { id: "noiseFactor2", icon: "noise", title: ["Rumore continuo nel tempo", "Noise continuously in time"], min: 0, max: 1, step: .01, value: 0, least: 0 }
+            ]
+        },
+        {
+            icon: "start", name: ["partenza", "start"], sliders: [
+                { id: "numberOfCells", icon: "cells", title: ["Numero di cellule", "Number of cells"], min: 3, max: 200, step: 1, value: 100, least: 3, most: 1000 },
+                { id: "eqX", name: "X", title: ["Concentrazione iniziale di X", "Initial concentration of X"], min: -1, max: 1, step: .05, value: 0 },
+                { id: "eqY", name: "Y", title: ["Concentrazione iniziale di Y", "Initial concentration of Y"], min: -1, max: 1, step: .05, value: 0 },
+                { id: "noiseFactor", icon: "noise", title: ["Rumore nella configurazione iniziale", "Noise in the initial configuration"], min: 0, max: .5, step: .005, value: .05, least: 0 }
+            ]
+        },
+        {
+            icon: "graph", name: ["grafico", "graph"], sliders: [
+                { id: "verticalScale", icon: "height", title: ["Ingrandimento verticale", "Vertical scale"], min: 5, max: 1500, step: 5, value: 600, least: 1 },
+                { id: "startingPosition", icon: "zero", title: ["Altezza dello zero nel grafico", "Height of zero in the graph"], min: 0, max: 1, step: .05, value: .5 },
+                { id: "deltaTime", name: "dt", title: ["Durata di un passo", "Length of a step"], min: .005, max: .1, step: .005, value: .05, least: .0001 },
+                { id: "maxTime", icon: "duration", title: ["Passi prima di ricominciare", "Steps before starting again"], min: 50, max: 3000, step: 50, value: 400, least: 1, endless: true }
+            ]
+        }
+    ], changeRing);
 
     /**
      * Values that need new cells.
@@ -350,32 +361,46 @@ let plotsManager = new function () {
             if (growth > best.growth + 1e-9) best = { growth: growth, isOscillating: delta < 0, s: s };
         }
 
-        const length = best.s == 0 ? "≫ 1" : (best.s >= Math.floor(numberOfCells / 2) ? "breve" :
-            "finita (" + +(numberOfCells / best.s).toFixed(1) + " cellule)");
-        document.getElementById("ring-state").textContent =
-            "caso " + (best.isOscillating ? "oscillatorio" : "stazionario") + ", lunghezza d'onda " + length + ": "
-            + (best.growth > 1e-3 ? "instabile" : (best.growth < -1e-3 ? "stabile" : "al limite della stabilità"));
+        const { say } = language;
+        const length = best.s == 0 ? "≫ 1" : (best.s >= Math.floor(numberOfCells / 2) ? say("breve", "short") :
+            say("finita", "finite") + " (" + +(numberOfCells / best.s).toFixed(1) + say(" cellule)", " cells)"));
+        const kind = best.isOscillating ? say("oscillatorio", "oscillatory") : say("stazionario", "stationary");
+        const stability = best.growth > 1e-3 ? say("instabile", "unstable") :
+            (best.growth < -1e-3 ? say("stabile", "stable") : say("al limite della stabilità", "at the edge of stability"));
+        document.getElementById("ring-state").innerHTML = [kind, "λ " + length, stability].map(part => "<span>" + part + "</span>").join(" · ");
     }
 
-    addExamples(ringExamples, {
-        "iniziale": {},
-        "stazionario, λ ≫ 1": {
-            a: 1, b: 1, c: 1, d: 1, mu: .25, nu: .25, numberOfCells: 200,
-            noiseFactor: .02, eqX: .2, eqY: .8, deltaTime: .005, maxTime: 400, verticalScale: 5, startingPosition: .1
+    addExamples(ringExamples, [
+        { icon: "beginning", name: ["iniziale", "initial"], values: {} },
+        {
+            icon: "together", name: ["λ ≫ 1", "λ ≫ 1"], title: ["Stazionario, lunghezza d'onda ≫ 1", "Stationary, wavelength ≫ 1"],
+            values: {
+                a: 1, b: 1, c: 1, d: 1, mu: .25, nu: .25, numberOfCells: 200,
+                noiseFactor: .02, eqX: .2, eqY: .8, deltaTime: .005, maxTime: 400, verticalScale: 5, startingPosition: .1
+            }
         },
-        "oscillatorio, λ ≫ 1": {
-            a: 1, b: 1, c: -1, d: 1, mu: .25, nu: .25, numberOfCells: 200,
-            eqX: -.3, eqY: .3, maxTime: 120, verticalScale: 5
+        {
+            icon: "swinging", name: ["λ ≫ 1, oscillante", "λ ≫ 1, oscillating"], title: ["Oscillatorio, lunghezza d'onda ≫ 1", "Oscillatory, wavelength ≫ 1"],
+            values: {
+                a: 1, b: 1, c: -1, d: 1, mu: .25, nu: .25, numberOfCells: 200,
+                eqX: -.3, eqY: .3, maxTime: 120, verticalScale: 5
+            }
         },
-        "stazionario, λ breve": { a: -.75, b: 1, c: -1, d: .25, mu: 1, nu: 0, numberOfCells: 20, noiseFactor: .005, maxTime: 2400, verticalScale: 300 },
-        "stazionario, λ finita": { a: -1.9, b: 2.5, c: -1.25, d: 1.6, mu: 1, nu: .5, maxTime: 600, verticalScale: 300 }
-    }, (values) => {
+        {
+            icon: "jagged", name: ["λ breve", "short λ"], title: ["Stazionario, lunghezza d'onda breve", "Stationary, short wavelength"],
+            values: { a: -.75, b: 1, c: -1, d: .25, mu: 1, nu: 0, numberOfCells: 20, noiseFactor: .005, maxTime: 2400, verticalScale: 300 }
+        },
+        {
+            icon: "waves", name: ["λ finita", "finite λ"], title: ["Stazionario, lunghezza d'onda finita", "Stationary, finite wavelength"],
+            values: { a: -1.9, b: 2.5, c: -1.25, d: 1.6, mu: 1, nu: .5, maxTime: 600, verticalScale: 300 }
+        }
+    ], (values) => {
         ringControls.setAll(values);
         changeRing();
         ringModel.play();
     });
 
-    describeRing();
+    language.write(describeRing);
 
     /*_______________________________________
     |   Tissue
@@ -383,28 +408,36 @@ let plotsManager = new function () {
 
     const tissueExamples = document.getElementById("tissue-examples");
 
-    const tissueControls = modelControls(document.getElementById("tissue-controls"), {
-        "reazione": [
-            { id: "feed", name: "<i>f</i>", title: "Feed: quanta X arriva", min: 0, max: .1, step: .001, value: .055, least: 0 },
-            { id: "kill", name: "<i>k</i>", title: "Kill: quanta Y va via", min: .03, max: .08, step: .0005, value: .062, least: 0 }
-        ],
-        "diffusione": [
-            { id: "mu", name: "<i>μ</i>", title: "Diffusione di X", min: 0, max: 1, step: .05, value: 1, least: 0 },
-            { id: "nu", name: "<i>ν</i>", title: "Diffusione di Y", min: 0, max: 1, step: .05, value: .5, least: 0 },
-            { id: "noiseFactor2", name: "rumore", title: "Rumore continuo nel tempo", min: 0, max: .2, step: .01, value: .05, least: 0 }
-        ],
-        "partenza": [
-            { id: "numberOfCells", name: "cellule", title: "Cellule per lato", min: 20, max: 200, step: 10, value: 100, least: 5, most: 400 },
-            { id: "eqX", name: "<i>X</i>", title: "Concentrazione iniziale di X", min: 0, max: 1, step: .05, value: 1, least: 0, most: 1 },
-            { id: "eqY", name: "<i>Y</i>", title: "Concentrazione iniziale di Y", min: 0, max: 1, step: .05, value: 0, least: 0, most: 1 },
-            { id: "noiseFactor", name: "rumore", title: "Rumore nella configurazione iniziale", min: 0, max: 1, step: .05, value: .25, least: 0, most: 1 }
-        ],
-        "tempo": [
-            { id: "reps", name: "velocità", title: "Passi per ogni immagine", min: 1, max: 20, step: 1, value: 5, least: 1, most: 100 },
-            { id: "deltaTime", name: "<i>Δt</i>", title: "Durata di un passo", min: .1, max: 1, step: .05, value: 1, least: .01, most: 1.2 },
-            { id: "maxTime", name: "durata", title: "Passi prima di ricominciare", min: 500, max: 20000, step: 500, value: Infinity, least: 1, endless: true }
-        ]
-    }, changeTissue);
+    const tissueControls = modelControls(document.getElementById("tissue-controls"), [
+        {
+            icon: "reaction", name: ["reazione", "reaction"], sliders: [
+                { id: "feed", name: "f", title: ["Feed: quanta X arriva", "Feed: how much X comes in"], min: 0, max: .1, step: .001, value: .055, least: 0 },
+                { id: "kill", name: "k", title: ["Kill: quanta Y va via", "Kill: how much Y goes away"], min: .03, max: .08, step: .0005, value: .062, least: 0 }
+            ]
+        },
+        {
+            icon: "diffusion", name: ["diffusione", "diffusion"], sliders: [
+                { id: "mu", name: "μ", title: ["Diffusione di X", "Diffusion of X"], min: 0, max: 1, step: .05, value: 1, least: 0 },
+                { id: "nu", name: "ν", title: ["Diffusione di Y", "Diffusion of Y"], min: 0, max: 1, step: .05, value: .5, least: 0 },
+                { id: "noiseFactor2", icon: "noise", title: ["Rumore continuo nel tempo", "Noise continuously in time"], min: 0, max: .2, step: .01, value: .05, least: 0 }
+            ]
+        },
+        {
+            icon: "start", name: ["partenza", "start"], sliders: [
+                { id: "numberOfCells", icon: "cells", title: ["Cellule per lato", "Cells on each side"], min: 20, max: 200, step: 10, value: 100, least: 5, most: 400 },
+                { id: "eqX", name: "X", title: ["Concentrazione iniziale di X", "Initial concentration of X"], min: 0, max: 1, step: .05, value: 1, least: 0, most: 1 },
+                { id: "eqY", name: "Y", title: ["Concentrazione iniziale di Y", "Initial concentration of Y"], min: 0, max: 1, step: .05, value: 0, least: 0, most: 1 },
+                { id: "noiseFactor", icon: "noise", title: ["Rumore nella configurazione iniziale", "Noise in the initial configuration"], min: 0, max: 1, step: .05, value: .25, least: 0, most: 1 }
+            ]
+        },
+        {
+            icon: "time", name: ["tempo", "time"], sliders: [
+                { id: "reps", icon: "speed", title: ["Passi per ogni immagine", "Steps for each picture"], min: 1, max: 20, step: 1, value: 5, least: 1, most: 100 },
+                { id: "deltaTime", name: "Δt", title: ["Durata di un passo", "Length of a step"], min: .1, max: 1, step: .05, value: 1, least: .01, most: 1.2 },
+                { id: "maxTime", icon: "duration", title: ["Passi prima di ricominciare", "Steps before starting again"], min: 500, max: 20000, step: 500, value: Infinity, least: 1, endless: true }
+            ]
+        }
+    ], changeTissue);
 
     const tissueStart = ["numberOfCells", "eqX", "eqY", "noiseFactor"];
     const tissueModelValues = ["feed", "kill", "mu", "nu", "noiseFactor2", "reps", "deltaTime", "maxTime"];
@@ -427,12 +460,12 @@ let plotsManager = new function () {
         tissueModel.drawCells();
     }
 
-    addExamples(tissueExamples, {
-        "iniziale": {},
-        "labirinto": { feed: .029, kill: .057, noiseFactor: .05, noiseFactor2: .01, reps: 10 },
-        "macchie": { feed: .0367, kill: .0649, noiseFactor: .05, noiseFactor2: .01, reps: 10 },
-        "buchi": { feed: .039, kill: .058, noiseFactor: .05, noiseFactor2: .01, reps: 10 }
-    }, (values) => {
+    addExamples(tissueExamples, [
+        { icon: "seed", name: ["iniziale", "initial"], values: {} },
+        { icon: "labyrinth", name: ["labirinto", "labyrinth"], values: { feed: .029, kill: .057, noiseFactor: .05, noiseFactor2: .01, reps: 10 } },
+        { icon: "spots", name: ["macchie", "spots"], values: { feed: .03, kill: .062, noiseFactor: .05, noiseFactor2: .01, reps: 10 } },
+        { icon: "holes", name: ["buchi", "holes"], values: { feed: .039, kill: .058, noiseFactor: .05, noiseFactor2: .01, reps: 10 } }
+    ], (values) => {
         tissueControls.setAll(values);
         changeTissue();
         tissueModel.play();

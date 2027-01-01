@@ -361,6 +361,10 @@ div.page-buttons button {
     cursor: pointer;
 }
 
+div.page-buttons button#language {
+    font-weight: 600;
+}
+
 div.page-buttons button[hidden] {
     display: none;
 }
@@ -399,6 +403,12 @@ div.progress-bar {
     height: 5px;
     background-color: var(--accent);
     transition: all .4s ease-in-out;
+}
+
+/* The English text, before language.js puts it in its place */
+
+main [lang="en"] {
+    display: none;
 }
 
 /* -- 2.5 Tooltip -- */
@@ -554,11 +564,33 @@ div.pinned {
     transition: none;
 }
 
+/* The interactive parts are all in mono, like the numbers in their boxes */
+
+.model-state, .examples, .model-controls, button#language {
+    font-family: 'Roboto-Mono', monospace;
+    font-size: 10pt;
+}
+
 .model-state {
     display: block;
     min-height: 1.4em;
+    margin-top: 4px;
     text-align: center;
-    font-style: italic;
+}
+
+.model-state span {
+    white-space: nowrap;
+}
+
+svg.icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
 }
 
 .examples {
@@ -570,6 +602,9 @@ div.pinned {
 }
 
 .examples button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     min-height: 32px;
     margin: 0;
     padding: 0;
@@ -586,7 +621,7 @@ div.pinned {
 }
 
 @media (hover: hover) {
-    .examples button:hover, .material-icons.button:hover {
+    .examples button:hover, .material-icons.button:hover, button.view:hover {
         color: var(--accent);
     }
 }
@@ -606,19 +641,51 @@ div.pinned {
 }
 
 .model-controls legend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     padding: 0;
-    margin-bottom: 2px;
-    font-variant: small-caps;
-    font-weight: 700;
-    font-size: 18px;
+    margin-bottom: 4px;
+    font-weight: 600;
 }
 
 .model-controls label {
     display: grid;
-    grid-template-columns: 62px minmax(0, 1fr) 52px;
+    grid-template-columns: 20px minmax(0, 1fr) 52px;
     align-items: center;
-    gap: 10px;
+    gap: 14px;
     height: 32px;
+}
+
+.model-controls label > span {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 100%;
+}
+
+/* What a value is: with the pointer on its name, or while it changes */
+
+.model-controls label > span::after {
+    content: attr(data-title);
+    position: absolute;
+    z-index: 5;
+    bottom: calc(100% - 3px);
+    left: 0;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background-color: var(--secondary);
+    color: var(--background);
+    font-size: 9pt;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .15s;
+}
+
+.model-controls label > span:hover::after, .model-controls label:has(input[type="range"]:active) > span::after,
+.model-controls label:has(input:focus-visible) > span::after {
+    opacity: 1;
 }
 
 .model-controls input {
@@ -642,6 +709,7 @@ div.pinned {
     background: linear-gradient(90deg, var(--accent) var(--part), color-mix(in srgb, var(--primary) 19%, transparent) var(--part)) center / 100% 2px no-repeat;
     box-shadow: none;
     cursor: pointer;
+    touch-action: pan-y;
 }
 
 .model-controls input[type="range"]::-webkit-slider-thumb {
@@ -676,15 +744,23 @@ div.pinned {
 
 /* From a graph to an actual ring, and back */
 
-button.shape {
-    margin: 0 0 0 10px;
+button.view {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin: 0 0 0 18px;
     padding: 0;
     border: 0;
     background: none;
     color: inherit;
-    font-size: 22px;
-    line-height: 24px;
     vertical-align: top;
+    cursor: pointer;
+}
+
+button.view .icon {
+    width: 22px;
+    height: 22px;
 }
 
 canvas.ring-plot.as-ring {
@@ -747,6 +823,11 @@ canvas.as-torus:active {
 
     .model-controls label {
         height: 38px;
+    }
+
+    button.view {
+        height: 28px;
+        width: 28px;
     }
 }
 
@@ -860,6 +941,7 @@ mjx-container[display="true"] {
 
     .tooltip .tooltip-text {
         box-sizing: border-box;
+        max-width: calc(100vw - 28px);
         left: 14px;
         right: 14px;
         transform: none !important;

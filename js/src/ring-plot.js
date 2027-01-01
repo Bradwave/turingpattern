@@ -41,11 +41,6 @@ let ringPlot = function (idNumber, inputRing, inputOptions = []) {
     let squared;
 
     /**
-     * True if the animation is playing, false if paused.
-     */
-    let isPlaying = false;
-
-    /**
      * Updates the plot.
      * @param {cellsRing} inputRing Ring of cells.
      * @param {*} options
@@ -86,33 +81,9 @@ let ringPlot = function (idNumber, inputRing, inputOptions = []) {
     */
 
     /**
-     * Play/pause button.
-     */
-    let playPause = document.getElementById("play-pause-" + idNumber);
-
-    /**
-     * Next step button.
-     */
-    let skip = document.getElementById("skip-" + idNumber);
-
-    /**
      * Refresh button.
      */
     let refresh = document.getElementById("refresh-" + idNumber);
-
-    playPause.onclick = () => {
-        // Turns play button into pause and viceversa
-        playPause.innerHTML = isPlaying ? "play_arrow" : "pause";
-        // Toggles the animation on and off
-        toggleAnimation();
-    }
-
-    skip.onclick = () => {
-        // Updates the ring status
-        ring.nextStep();
-        // Draws the ring
-        publicAPIs.drawCells();
-    }
 
     if (refresh !== null) {
         refresh.onclick = () => {
@@ -121,11 +92,11 @@ let ringPlot = function (idNumber, inputRing, inputOptions = []) {
         }
     }
 
-    /**
-     * Button to see the cells as an actual ring, and back.
-     */
-    const shapeButton = addShapeButton(playPause.parentElement, "Mostra come anello", "Mostra come grafico", (isOn) => {
-        isRing = isOn;
+    addViewButton(document.querySelector("#plot-" + idNumber + " .plot-controls > div"), [
+        { icon: "graph", title: ["Vedi il grafico", "See the graph"] },
+        { icon: "ring", title: ["Vedi l'anello", "See the ring"] }
+    ], (view) => {
+        isRing = view == 1;
         canvas.classList.toggle("as-ring", isRing);
         publicAPIs.resizeCanvas();
         publicAPIs.drawCells();
@@ -135,13 +106,6 @@ let ringPlot = function (idNumber, inputRing, inputOptions = []) {
      * True if the cells are drawn as an actual ring, false for a graph.
      */
     let isRing = false;
-
-    /**
-     * Starts the animation, if it is paused.
-     */
-    publicAPIs.play = () => {
-        if (!isPlaying) playPause.onclick();
-    }
 
     /*_______________________________________
     |   Canvas
@@ -182,47 +146,14 @@ let ringPlot = function (idNumber, inputRing, inputOptions = []) {
     |   Animation
     */
 
-    /**
-     * Toggles the animation on and off.
-     */
-    function toggleAnimation() {
-        isPlaying = !isPlaying;
-        if (isPlaying) {
-            // Starts the animation
-            requestAnimationFrame(animate);
-        }
-    }
-
-    /**
-     * A (probably poor) implementation of the pause-able loop.
-     * @returns Early return if not playing.
-     */
-    function animate() {
-        if (!isPlaying) {
-            return;
-        }
-        // Updates the ring status
+    const animation = plotAnimation(idNumber, canvas, () => {
+        // Updates the ring
         ring.nextStep();
         // Draws the ring
         publicAPIs.drawCells();
-        // Keeps executing this function
-        requestAnimationFrame(animate);
-    }
-
-    document.addEventListener('keydown', (e) => {
-        if (document.activeElement === canvas) {
-            switch (e.code) {
-                case "KeyN":
-                    ring.nextStep();
-                    publicAPIs.drawCells();
-                    break;
-                case "KeyP":
-                    // Turns play button into pause and viceversa
-                    playPause.innerHTML = isPlaying ? "play_arrow" : "pause";
-                    toggleAnimation();
-            }
-        }
     });
+
+    publicAPIs.play = animation.play;
 
     /**
      * Draws the cells of the ring.

@@ -26,30 +26,104 @@ const constrain = (value, min, max) => {
 const themeColor = (name) => getComputedStyle(document.documentElement).getPropertyValue("--" + name).trim();
 
 /**
- * Adds a button that changes the shape of a plot.
+ * Adds the button that changes how a plot looks. Its icon is the view it goes to.
  * @param {*} container Controls of the plot.
- * @param {String} onTitle What it does when it's off.
- * @param {String} offTitle What it does when it's on.
- * @param {Function} onChange Called with true when it goes on, false when it goes off.
+ * @param {Array} views The two views, the first one is there at the beginning: { icon, title: [Italian, English] }.
+ * @param {Function} onChange Called with the index of the new view.
  */
-const addShapeButton = (container, onTitle, offTitle, onChange) => {
-    let isOn = false;
+const addViewButton = (container, views, onChange) => {
     const button = document.createElement("button");
     button.type = "button";
-    button.className = "material-icons button shape";
+    button.className = "view";
 
-    const update = () => {
-        button.textContent = isOn ? "show_chart" : "radio_button_unchecked";
-        button.title = isOn ? offTitle : onTitle;
+    let current = 0;
+    const label = () => {
+        const next = views[1 - current];
+        button.innerHTML = icon(next.icon);
+        button.title = language.say(...next.title);
         button.setAttribute("aria-label", button.title);
     }
-    update();
+    language.write(label);
 
     button.onclick = () => {
-        isOn = !isOn;
-        update();
-        onChange(isOn);
-    }
+        current = 1 - current;
+        label();
+        onChange(current);
+    };
     container.append(button);
-    return button;
+}
+
+/**
+ * Animation of a plot, with its buttons. It waits while the plot is out of the window, and goes on when it's back.
+ * @param {Number} idNumber Id of the plot.
+ * @param {*} canvas Canvas of the plot.
+ * @param {Function} step Computes and draws the next picture.
+ */
+const plotAnimation = (idNumber, canvas, step) => {
+
+    /**
+     * True if the animation is playing, false if paused.
+     */
+    let isPlaying = false;
+
+    /**
+     * True if the plot can be seen.
+     */
+    let isInView = false;
+
+    /**
+     * True while the next picture is waiting for its turn.
+     */
+    let isWaiting = false;
+
+    const playPause = document.getElementById("play-pause-" + idNumber);
+    const skip = document.getElementById("skip-" + idNumber);
+
+    const run = () => {
+        if (!isPlaying || !isInView || isWaiting) return;
+        isWaiting = true;
+        requestAnimationFrame(() => {
+            isWaiting = false;
+            if (!isPlaying || !isInView) return;
+            step();
+            run();
+        });
+    }
+
+    const toggle = () => {
+        isPlaying = !isPlaying;
+        // Turns play button into pause and viceversa
+        playPause.innerHTML = isPlaying ? "pause" : "play_arrow";
+        run();
+    }
+
+    new IntersectionObserver((entries) => {
+        isInView = entries[entries.length - 1].isIntersecting;
+        run();
+    }).observe(canvas);
+
+    playPause.onclick = toggle;
+    skip.onclick = step;
+
+    document.addEventListener('keydown', (e) => {
+        if (document.activeElement !== canvas) return;
+        if (e.code === "KeyN") step();
+        if (e.code === "KeyP") toggle();
+    });
+
+    language.write(() => {
+        playPause.title = language.say("Avvia o ferma (P)", "Play or pause (P)");
+        skip.title = language.say("Un passo avanti (N)", "One step forward (N)");
+        const refresh = document.getElementById("refresh-" + idNumber);
+        if (refresh !== null) refresh.title = language.say("Da capo", "Start again");
+    });
+
+    return {
+        /**
+         * Starts the animation, if it is paused.
+         */
+        play: () => {
+            if (!isPlaying) toggle();
+        }
+    };
 }

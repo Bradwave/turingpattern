@@ -21,11 +21,6 @@ let tissuePlot = function (idNumber, inputTissue, inputOptions = []) {
     let tissue;
 
     /**
-     * True if the animation is playing, false if paused.
-     */
-    let isPlaying = false;
-
-    /**
      * Updates the plot.
      * @param {cellsRing} inputTissue Tissue of cells.
      * @param {*} options
@@ -66,33 +61,9 @@ let tissuePlot = function (idNumber, inputTissue, inputOptions = []) {
     */
 
     /**
-     * Play/pause button.
-     */
-    let playPause = document.getElementById("play-pause-" + idNumber);
-
-    /**
-     * Next step button.
-     */
-    let skip = document.getElementById("skip-" + idNumber);
-
-    /**
      * Refresh button.
      */
     let refresh = document.getElementById("refresh-" + idNumber);
-
-    playPause.onclick = () => {
-        // Turns play button into pause and viceversa
-        playPause.innerHTML = isPlaying ? "play_arrow" : "pause";
-        // Toggles the animation on and off
-        toggleAnimation();
-    }
-
-    skip.onclick = () => {
-        // Updates the ring status
-        tissue.nextStep();
-        // Draws the ring
-        publicAPIs.drawCells();
-    }
 
     if (refresh !== null) {
         refresh.onclick = () => {
@@ -101,12 +72,13 @@ let tissuePlot = function (idNumber, inputTissue, inputOptions = []) {
         }
     }
 
-    /**
-     * Button to see the tissue as the ring it is: its opposite sides touch, so it closes in a torus.
-     */
-    const shapeButton = addShapeButton(playPause.parentElement, "Mostra come anello", "Mostra come quadrato", (isOn) => {
-        torus = isOn ? new torusView(canvas) : null;
-        canvas.classList.toggle("as-torus", isOn);
+    // The opposite sides of the tissue touch, so it closes in a torus
+    addViewButton(document.querySelector("#plot-" + idNumber + " .plot-controls > div"), [
+        { icon: "square", title: ["Vedi il quadrato", "See the square"] },
+        { icon: "torus", title: ["Vedi il toro", "See the torus"] }
+    ], (view) => {
+        torus = view == 1 ? new torusView(canvas) : null;
+        canvas.classList.toggle("as-torus", view == 1);
         publicAPIs.drawCells();
     });
 
@@ -114,13 +86,6 @@ let tissuePlot = function (idNumber, inputTissue, inputOptions = []) {
      * View of the torus, if the tissue is shown as a ring.
      */
     let torus = null;
-
-    /**
-     * Starts the animation, if it is paused.
-     */
-    publicAPIs.play = () => {
-        if (!isPlaying) playPause.onclick();
-    }
 
     /*_______________________________________
     |   Canvas
@@ -160,47 +125,14 @@ let tissuePlot = function (idNumber, inputTissue, inputOptions = []) {
     |   Animation
     */
 
-    /**
-     * Toggles the animation on and off.
-     */
-    function toggleAnimation() {
-        isPlaying = !isPlaying;
-        if (isPlaying) {
-            // Starts the animation
-            requestAnimationFrame(animate);
-        }
-    }
-
-    /**
-     * A (probably poor) implementation of the pause-able loop.
-     * @returns Early return if not playing.
-     */
-    function animate() {
-        if (!isPlaying) {
-            return;
-        }
-        // Updates the ring status
+    const animation = plotAnimation(idNumber, canvas, () => {
+        // Updates the tissue
         tissue.nextStep();
-        // Draws the ring
+        // Draws the tissue
         publicAPIs.drawCells();
-        // Keeps executing this function
-        requestAnimationFrame(animate);
-    }
-
-    document.addEventListener('keydown', (e) => {
-        if (document.activeElement === canvas) {
-            switch (e.code) {
-                case "KeyN":
-                    tissue.nextStep();
-                    publicAPIs.drawCells();
-                    break;
-                case "KeyP":
-                    // Turns play button into pause and viceversa
-                    playPause.innerHTML = isPlaying ? "play_arrow" : "pause";
-                    toggleAnimation();
-            }
-        }
     });
+
+    publicAPIs.play = animation.play;
 
     /**
      * Draws the cells of the ring.

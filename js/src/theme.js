@@ -25,23 +25,31 @@
             button.setAttribute('aria-label', words);
         }
     }
+    const say = language.say; // here the page has two languages: see language.js
     const labels = () => {
         const dark = root.dataset.theme === 'dark', full = document.fullscreenElement;
-        label('theme', dark ? 'light' : 'dark', dark ? 'Tema chiaro' : 'Tema scuro');
-        label('full', full ? 'leave' : 'enter', full ? 'Esci da schermo intero' : 'Schermo intero');
+        label('theme', dark ? 'light' : 'dark', dark ? say('Tema chiaro', 'Light theme') : say('Tema scuro', 'Dark theme'));
+        label('full', full ? 'leave' : 'enter', full ? say('Esci da schermo intero', 'Leave full screen') : say('Schermo intero', 'Full screen'));
     };
 
     function apply(theme) {
         if (root.dataset.theme === theme) return;
+        // At once: with "* { transition }" every element would wait for the one around it, one after the other
+        const still = document.createElement('style');
+        still.textContent = '*, *::before, *::after { transition: none !important; }';
+        root.append(still);
         root.dataset.theme = theme;
         labels();
         dispatchEvent(new Event('themechange'));
+        root.offsetWidth; // the new colors are in place
+        requestAnimationFrame(() => still.remove());
     }
 
     apply(wanted());
     device.addEventListener('change', () => apply(wanted()));
     addEventListener('storage', e => { if (e.key === KEY) apply(wanted()); });
     document.addEventListener('fullscreenchange', labels);
+    addEventListener('languagewritten', labels);
 
     document.addEventListener('DOMContentLoaded', () => {
         labels();

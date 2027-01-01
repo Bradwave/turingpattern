@@ -111,6 +111,20 @@ let presentationController = new function () {
             previousSlide();
         };
 
+        listenToSwipes();
+
+        // Every slide is in the history of the browser: going back and forward shows it, with its place in the bar
+        window.addEventListener("hashchange", () => {
+            const index = parseInt(location.hash.substring(1));
+            if (isNaN(index)) {
+                // Back to before the presentation
+                if (presentationMode) togglePresentation(false);
+            } else if (!presentationMode || index != currentSlideIndex) {
+                currentSlideIndex = Math.min(Math.max(index, 0), slides.length - 1);
+                togglePresentation(true);
+            }
+        });
+
         document.addEventListener('keydown', (e) => {
             switch (e.code) {
                 case "KeyS":
@@ -129,6 +143,39 @@ let presentationController = new function () {
                     break;
             }
         });
+    }
+
+    /**
+     * What a finger uses in another way: a swipe that starts here does not change the slide.
+     */
+    const USED_BY_FINGERS = "button, a, .button, .tooltip, input, canvas.as-torus";
+
+    /**
+     * Changes the slide with a swipe to the side.
+     */
+    function listenToSwipes() {
+        // Where the finger started, null if it can't be a swipe
+        let start = null;
+
+        document.addEventListener("touchstart", (e) => {
+            const { clientX: x, clientY: y } = e.touches[0];
+            // Two fingers zoom, and in a zoomed page one finger moves it. From the edges the browser goes back
+            const canSwipe = presentationMode && e.touches.length == 1 && (window.visualViewport?.scale ?? 1) < 1.05
+                && x > 20 && x < window.innerWidth - 20 && !e.target.closest(USED_BY_FINGERS);
+            start = canSwipe ? { x, y, time: e.timeStamp } : null;
+        }, { passive: true });
+
+        document.addEventListener("touchend", (e) => {
+            if (!start) return;
+            const dx = e.changedTouches[0].clientX - start.x, dy = e.changedTouches[0].clientY - start.y;
+            // Fast, long enough, and clearly to the side: everything else is scrolling
+            if (e.timeStamp - start.time < 700 && Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) {
+                dx < 0 ? nextSlide() : previousSlide();
+            }
+            start = null;
+        }, { passive: true });
+
+        document.addEventListener("touchcancel", () => start = null);
     }
 
     /**
@@ -156,7 +203,7 @@ let presentationController = new function () {
             });
 
             // Deletes the hash
-            history.replaceState("", "", location.pathname);
+            history.replaceState("", "", location.pathname + location.search);
         }
     }
 
