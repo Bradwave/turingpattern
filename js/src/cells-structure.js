@@ -37,6 +37,14 @@ class cellsStructure {
     nextStep() { }
 
     /**
+     * Changes the values of the model while it runs, without going back to the start.
+     * @param {*} values New values.
+     */
+    change(values) {
+        Object.assign(this, values);
+    }
+
+    /**
      * Returns the cells of the ring in the current status.
      * @returns {*} Cells of the ring.
      */
@@ -172,13 +180,14 @@ class cellsTissue extends cellsStructure {
 
     /**
      * Constructor for the tissue of cells.
+     * @param {Object} options Tissue configuration options.
      */
     constructor(options) {
         super(
-            toDefaultIfUndefined(options.numberOfCells, 200),
+            Math.round(toDefaultIfUndefined(options.numberOfCells, 200)),
             toDefaultIfUndefined(options.deltaTime, 1),
             toDefaultIfUndefined(options.maxTime, Infinity),
-            toDefaultIfUndefined(options.reps, 1),
+            Math.round(toDefaultIfUndefined(options.reps, 1)),
             toDefaultIfUndefined(options.noiseFactor, .1),
             toDefaultIfUndefined(options.noiseFactor2, 0)
         );
@@ -193,91 +202,136 @@ class cellsTissue extends cellsStructure {
         this.feed = options.feed;
         this.kill = options.kill;
 
+        const total = this.numberOfCells * this.numberOfCells;
+        this.x = new Float32Array(total);
+        this.y = new Float32Array(total);
+        this.nextX = new Float32Array(total);
+        this.nextY = new Float32Array(total);
+
         this.resetCells();
+    }
+
+    /**
+     * Returns the flat concentration buffers and grid dimension of the tissue.
+     * @returns {{ size: Number, x: Float32Array, y: Float32Array }} Current tissue state.
+     */
+    getCells() {
+        return {
+            size: this.numberOfCells,
+            x: this.x,
+            y: this.y
+        };
     }
 
     /**
      * Sets cells to a disturbed initial status.
      */
     resetCells() {
-        for (let i = 0; i < this.numberOfCells; i++) {
-            this.cells[i] = [];
-            this.newCells[i] = [];
-            for (let j = 0; j < this.numberOfCells; j++) {
-                this.cells[i][j] = {
-                    x: this.eqX - Math.random() * this.noiseFactor,
-                    y: this.eqY + Math.random() * this.noiseFactor
-                };
-            }
+        const n = this.numberOfCells;
+        const total = n * n;
+        if (this.x.length !== total) {
+            this.x = new Float32Array(total);
+            this.y = new Float32Array(total);
+            this.nextX = new Float32Array(total);
+            this.nextY = new Float32Array(total);
+        }
+
+        const eqX = this.eqX;
+        const eqY = this.eqY;
+        const noise = this.noiseFactor;
+
+        for (let idx = 0; idx < total; idx++) {
+            this.x[idx] = eqX - Math.random() * noise;
+            this.y[idx] = eqY + Math.random() * noise;
         }
 
         // Creates a patch of different cells
-        for (let i = Math.round(this.numberOfCells * 0.45);
-            i < Math.round(this.numberOfCells * .55); i++) {
-            for (let j = Math.round(this.numberOfCells * 0.45);
-                j < Math.round(this.numberOfCells * 0.55); j++) {
-
-                this.cells[i][j].y = this.eqX - Math.random() * this.noiseFactor;
+        const start = Math.round(n * 0.45);
+        const end = Math.round(n * 0.55);
+        for (let i = start; i < end; i++) {
+            const rowOffset = i * n;
+            for (let j = start; j < end; j++) {
+                this.y[rowOffset + j] = eqX - Math.random() * noise;
             }
+        }
+
+        if (this.margin > 0) {
+            this.nextX.set(this.x);
+            this.nextY.set(this.y);
         }
 
         this.t = 0;
     }
 
     /**
-     * Moves system forward in time.
+     * Moves system forward in time using an inlined 9-point Laplacian stencil.
      */
     nextStep() {
+        const n = this.numberOfCells;
+        const margin = this.margin;
+        const limit = n - margin;
+        const mu = this.mu;
+        const nu = this.nu;
+        const feed = this.feed;
+        const killPlusFeed = this.kill + feed;
+        const dt = this.deltaTime;
+        const noise2 = this.noiseFactor2;
+
         for (let rep = 0; rep < this.reps; rep++) {
             // Executes if time is in range
             if (this.t++ < this.maxTime) {
-                for (let i = this.margin; i < this.numberOfCells - this.margin; i++) {
-                    for (let j = this.margin; j < this.numberOfCells - this.margin; j++) {
-                        const x = this.cells[i][j].x;
-                        const y = this.cells[i][j].y;
-                        const laplacian = this.calcLaplacian(i, j);
+                const xBuf = this.x;
+                const yBuf = this.y;
+                const nextXBuf = this.nextX;
+                const nextYBuf = this.nextY;
 
-                        const xInc = this.mu * laplacian.x - x * y * y + this.feed * (1 - x);
-                        const yInc = this.nu * laplacian.y + x * y * y - (this.kill + this.feed) * y;
+                for (let i = margin; i < limit; i++) {
+                    const prevRow = (i === 0 ? n - 1 : i - 1) * n;
+                    const currRow = i * n;
+                    const nextRow = (i === n - 1 ? 0 : i + 1) * n;
 
-                        this.newCells[i][j] = {
-                            x: constrain(
-                                x + (xInc + this.noiseFactor2 * (Math.random() - .5)) * this.deltaTime,
-                                0, 1),
-                            y: constrain(
-                                y + (yInc + this.noiseFactor2 * (Math.random() - .5)) * this.deltaTime,
-                                0, 1)
-                        };
+                    for (let j = margin; j < limit; j++) {
+                        const prevJ = j === 0 ? n - 1 : j - 1;
+                        const nextJ = j === n - 1 ? 0 : j + 1;
+                        const idx = currRow + j;
+
+                        const cx = xBuf[idx];
+                        const cy = yBuf[idx];
+
+                        const lapX = -cx
+                            + 0.2 * (xBuf[nextRow + j] + xBuf[prevRow + j]
+                                + xBuf[currRow + nextJ] + xBuf[currRow + prevJ])
+                            + 0.05 * (xBuf[nextRow + nextJ] + xBuf[nextRow + prevJ]
+                                + xBuf[prevRow + nextJ] + xBuf[prevRow + prevJ]);
+
+                        const lapY = -cy
+                            + 0.2 * (yBuf[nextRow + j] + yBuf[prevRow + j]
+                                + yBuf[currRow + nextJ] + yBuf[currRow + prevJ])
+                            + 0.05 * (yBuf[nextRow + nextJ] + yBuf[nextRow + prevJ]
+                                + yBuf[prevRow + nextJ] + yBuf[prevRow + prevJ]);
+
+                        const xyy = cx * cy * cy;
+                        const xInc = mu * lapX - xyy + feed * (1 - cx);
+                        const yInc = nu * lapY + xyy - killPlusFeed * cy;
+
+                        let nx = cx + (noise2 ? (xInc + noise2 * (Math.random() - 0.5)) : xInc) * dt;
+                        let ny = cy + (noise2 ? (yInc + noise2 * (Math.random() - 0.5)) : yInc) * dt;
+
+                        nextXBuf[idx] = nx > 1 ? 1 : (nx < 0 ? 0 : nx);
+                        nextYBuf[idx] = ny > 1 ? 1 : (ny < 0 ? 0 : ny);
                     }
                 }
 
-                // Cells are updated
-                [this.cells, this.newCells] = [this.newCells, this.cells];
+                // Swaps buffers for the next iteration
+                this.x = nextXBuf;
+                this.y = nextYBuf;
+                this.nextX = xBuf;
+                this.nextY = yBuf;
             } else {
                 // Resets time and cells
                 this.t = 0;
                 this.resetCells();
             }
         }
-    }
-
-    calcLaplacian(i, j) {
-        const nextI = (i + 1) % this.cells.length;
-        const nextJ = (j + 1) % this.cells[0].length;
-        const prevI = (this.cells.length + i - 1) % this.cells.length;
-        const prevJ = (this.cells[0].length + j - 1) % this.cells[0].length;
-
-        const x = - this.cells[i][j].x
-            + .2 * (this.cells[nextI][j].x + this.cells[prevI][j].x
-                + this.cells[i][nextJ].x + this.cells[i][prevJ].x)
-            + .05 * (this.cells[nextI][nextJ].x + this.cells[nextI][prevJ].x
-                + this.cells[prevI][nextJ].x + this.cells[prevI][prevJ].x);
-        const y = - this.cells[i][j].y
-            + .2 * (this.cells[nextI][j].y + this.cells[prevI][j].y
-                + this.cells[i][nextJ].y + this.cells[i][prevJ].y)
-            + .05 * (this.cells[nextI][nextJ].y + this.cells[nextI][prevJ].y
-                + this.cells[prevI][nextJ].y + this.cells[prevI][prevJ].y);
-
-        return { x: x, y: y };
     }
 }

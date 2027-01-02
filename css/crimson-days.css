@@ -15,7 +15,8 @@
         2.4 Presentation
         2.5 Tooltip
         2.6 Loaders
-        2.7 Input box
+        2.7 Models with sliders
+        2.8 Input box
         
 ===================================== */
 
@@ -38,6 +39,18 @@
     --accent: #B01A00;
     --primary: #000000;
     --secondary: #333333;
+    --shade: #00000030;
+    color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+    --background: #161616;
+    --hidden: #9a9a9a;
+    --primary: #ffffff;
+    --secondary: #dcdcdc;
+    --accent: #ff5b3d;
+    --shade: #000000;
+    color-scheme: dark;
 }
 
 /* -- Selection -- */
@@ -71,11 +84,11 @@
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #00000015;
+    background: color-mix(in srgb, var(--primary) 8%, transparent);
 }
 
 ::-webkit-scrollbar-thumb:hover {
-    background: #00000030;
+    background: color-mix(in srgb, var(--primary) 19%, transparent);
 }
 
 ::-webkit-scrollbar-thumb:active {
@@ -97,7 +110,7 @@
     margin-right: 4px;
     outline: none;
     border-radius: 5px;
-    box-shadow: 0 0 20px #00000030;
+    box-shadow: 0 0 20px var(--shade);
 }
 
 /* ============================
@@ -221,7 +234,7 @@ li {
 /* -- Highlight -- */
 
 mark {
-    background-color: #00000020;
+    background-color: color-mix(in srgb, var(--primary) 12%, transparent);
 }
 
 /* -- Links -- */
@@ -249,7 +262,7 @@ div.formula {
 }
 
 div.formula.grey {
-    background-color: #00000010;
+    background-color: color-mix(in srgb, var(--primary) 6%, transparent);
 }
 
 /* -- 2.3 Canvas -- */
@@ -271,6 +284,12 @@ canvas.ring-plot {
     height: 50%;
 }
 
+/* The size changes at once: the drawing depends on it */
+
+canvas.ring-plot, canvas.tissue-plot {
+    transition: box-shadow .2s ease-in-out;
+}
+
 canvas.tissue-plot {
     width: 300px;
     height: 300px;
@@ -290,7 +309,7 @@ canvas.ring-plot:focus {
     margin-right: 4px;
     outline: none;
     border-radius: 5px;
-    box-shadow: 0 0 20px #00000030;
+    box-shadow: 0 0 20px var(--shade);
 }
 
 /* */
@@ -316,11 +335,44 @@ div.slide {
     transition: all .3s ease-in-out;
 }
 
-div.play-pause-controls {
+/* Presentation, theme and full screen (js/src/theme.js) */
+
+div.page-buttons {
     position: fixed;
+    z-index: 100;
     top: 10px;
     right: 50px;
-    user-select: none;
+    display: flex;
+    padding: 2px;
+    border-radius: 10px;
+    background-color: var(--background);
+}
+
+div.page-buttons button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--secondary);
+    cursor: pointer;
+}
+
+div.page-buttons button#language {
+    font-weight: 600;
+}
+
+div.page-buttons button[hidden] {
+    display: none;
+}
+
+@media (hover: hover) {
+    div.page-buttons button:hover {
+        color: var(--accent);
+    }
 }
 
 .material-icons.button {
@@ -328,21 +380,12 @@ div.play-pause-controls {
     user-select: none;
 }
 
-span.material-icons.button.pause {
-    position: absolute;
-    visibility: hidden;
-    color: #ffffff75;
-}
-
-span.material-icons.button.play {
-    position: absolute;
-}
-
 div.presentation-controls {
     position: fixed;
     bottom: 0px;
     width: 100%;
     user-select: none;
+    opacity: 0;
     transition: all .3s ease-in-out;
 }
 
@@ -350,7 +393,6 @@ div.arrows {
     position: absolute;
     bottom: 10px;
     right: 10px;
-    color: #ffffff;
 }
 
 div.progress-bar {
@@ -361,6 +403,12 @@ div.progress-bar {
     height: 5px;
     background-color: var(--accent);
     transition: all .4s ease-in-out;
+}
+
+/* The English text, before language.js puts it in its place */
+
+main [lang="en"] {
+    display: none;
 }
 
 /* -- 2.5 Tooltip -- */
@@ -382,7 +430,7 @@ div.progress-bar {
     width: auto;
     background-color: var(--background);
     color: var(--secondary);
-    box-shadow: #0000004a 0 0 20px;
+    box-shadow: var(--shade) 0 0 20px;
     text-align: center;
     padding: 5px 15px;
     border-radius: 10px;
@@ -450,9 +498,9 @@ div.progress-bar {
 .loader {
     margin: 4px;
     text-indent: 0em;
-    border-top: 1.75em solid #00000015;
-    border-right: 1.75em solid #00000015;
-    border-bottom: 1.75em solid #00000015;
+    border-top: 1.75em solid color-mix(in srgb, var(--primary) 8%, transparent);
+    border-right: 1.75em solid color-mix(in srgb, var(--primary) 8%, transparent);
+    border-bottom: 1.75em solid color-mix(in srgb, var(--primary) 8%, transparent);
     transform: translateZ(0);
     animation: load 1.1s infinite linear;
     animation-play-state: paused;
@@ -475,7 +523,7 @@ div.progress-bar {
     top: 4px;
     left: 4px;
     font-size: 2px;
-    border-left: 1.75em solid #00000090;
+    border-left: 1.75em solid color-mix(in srgb, var(--primary) 56%, transparent);
 }
 
 /* General loader */
@@ -484,7 +532,7 @@ div.progress-bar {
     top: 6pt;
     left: 2pt;
     font-size: 3px;
-    border-left: 1.75em solid #00000090;
+    border-left: 1.75em solid color-mix(in srgb, var(--primary) 56%, transparent);
     visibility: visible;
     animation-play-state: running;
 }
@@ -499,7 +547,291 @@ div.loading-container {
     place-items: center;
 }
 
-/* -- 2.7 Input box -- */
+/* -- 2.7 Models with sliders -- */
+
+mjx-container .param {
+    color: var(--accent);
+}
+
+/* The plot stays in view while the sliders go by */
+
+div.pinned {
+    position: sticky;
+    z-index: 10;
+    top: 0;
+    padding: 10px 0 8px;
+    background-color: var(--background);
+    transition: none;
+}
+
+/* The interactive parts are all in mono, like the numbers in their boxes */
+
+.model-state, .examples, .model-controls, button#language {
+    font-family: 'Roboto-Mono', monospace;
+    font-size: 10pt;
+}
+
+.model-state {
+    display: block;
+    min-height: 1.4em;
+    margin-top: 4px;
+    text-align: center;
+}
+
+.model-state span {
+    white-space: nowrap;
+}
+
+svg.icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.examples {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 18px;
+    margin: 10px 0;
+}
+
+.examples button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.examples button[aria-pressed="true"] {
+    border-color: var(--accent);
+}
+
+@media (hover: hover) {
+    .examples button:hover, .material-icons.button:hover, button.view:hover {
+        color: var(--accent);
+    }
+}
+
+.model-controls {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px 40px;
+    margin-top: 14px;
+}
+
+.model-controls fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.model-controls legend {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    margin-bottom: 4px;
+    font-weight: 600;
+}
+
+.model-controls label {
+    display: grid;
+    grid-template-columns: 20px minmax(0, 1fr) 52px;
+    align-items: center;
+    gap: 14px;
+    height: 32px;
+}
+
+.model-controls label > span {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 100%;
+}
+
+/* What a value is: with the pointer on its name, or while it changes */
+
+.model-controls label > span::after {
+    content: attr(data-title);
+    position: absolute;
+    z-index: 5;
+    bottom: calc(100% - 3px);
+    left: 0;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background-color: var(--secondary);
+    color: var(--background);
+    font-size: 9pt;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .15s;
+}
+
+.model-controls label > span:hover::after, .model-controls label:has(input[type="range"]:active) > span::after,
+.model-controls label:has(input:focus-visible) > span::after {
+    opacity: 1;
+}
+
+.model-controls input {
+    transition: none;
+}
+
+.model-controls input.input-box {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+.model-controls input[type="range"] {
+    --part: 50%;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    height: 32px;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: linear-gradient(90deg, var(--accent) var(--part), color-mix(in srgb, var(--primary) 19%, transparent) var(--part)) center / 100% 2px no-repeat;
+    box-shadow: none;
+    cursor: pointer;
+    touch-action: pan-y;
+}
+
+.model-controls input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+.model-controls input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--accent);
+}
+
+.model-controls input[type="range"]:focus-visible::-webkit-slider-thumb {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* The buttons keep their place when they are reached with the keyboard */
+
+:is(.page-buttons, .examples, .plot-controls) button:focus-visible {
+    margin: 0;
+    padding: 0;
+    box-shadow: 0 0 0 2px var(--accent);
+}
+
+/* From a graph to an actual ring, and back */
+
+button.view {
+    display: inline-grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    margin: 0 0 0 18px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    vertical-align: top;
+    cursor: pointer;
+}
+
+button.view .icon {
+    width: 22px;
+    height: 22px;
+}
+
+canvas.ring-plot.as-ring {
+    height: 300px !important;
+}
+
+canvas.as-torus {
+    cursor: grab;
+    touch-action: none;
+}
+
+canvas.as-torus:active {
+    cursor: grabbing;
+}
+
+@media (min-width: 1000px) {
+    .side-by-side {
+        display: grid;
+        grid-template-columns: 300px minmax(0, 1fr);
+        gap: 40px;
+        align-items: start;
+    }
+
+    .side-by-side .model-controls {
+        gap: 16px 24px;
+    }
+}
+
+/* On a phone the buttons of the model are beside those of the page */
+
+@media (max-width: 768px) {
+    div.pinned {
+        display: flex;
+        flex-direction: column;
+        padding-top: 0;
+    }
+
+    .pinned .plot-controls {
+        order: -1;
+        place-items: center start;
+        height: 56px;
+    }
+
+    .pinned canvas.ring-plot {
+        height: 130px !important;
+    }
+
+    .pinned canvas.ring-plot.as-ring, .pinned canvas.tissue-plot {
+        height: 230px !important;
+    }
+
+    .pinned canvas.tissue-plot {
+        width: 230px;
+        margin: 0;
+    }
+
+    .model-controls {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .model-controls label {
+        height: 38px;
+    }
+
+    button.view {
+        height: 28px;
+        width: 28px;
+    }
+}
+
+/* -- 2.8 Input box -- */
 
 div.input-container {
     display: grid;
@@ -518,7 +850,7 @@ input.input-box {
     background-color: #00000000;
     outline: none;
     border-width: 0;
-    border-bottom: #00000050 solid 2px;
+    border-bottom: color-mix(in srgb, var(--primary) 31%, transparent) solid 2px;
     color: var(--secondary);
     text-align: center;
     font-family: 'Roboto-Mono', monospace;
@@ -528,12 +860,12 @@ input.input-box {
     transition: all .3 ease-in-out;
 }
 
-input.input-box:active {
-    border-color: #B01A00;
+input.input-box:active, input.input-box:focus {
+    border-color: var(--accent);
 }
 
 input.input-box:hover {
-    border-color: #d43417;
+    border-color: color-mix(in srgb, var(--accent) 80%, var(--primary));
 }
 
 /* Hides arrows of input box */
@@ -545,4 +877,87 @@ input::-webkit-outer-spin-button, input::-webkit-inner-spin-button {
 
 input[type=number] {
     -moz-appearance: textfield;
+}
+
+/* ============================
+    3. Phones
+=============================== */
+
+/* A formula is never wider than the page: see fitFormulas in index.html */
+
+mjx-container, mjx-container * {
+    /* It is measured right after its size changes */
+    transition: none;
+}
+
+mjx-container[display="true"] {
+    min-width: 0 !important;
+    max-width: 100%;
+}
+
+@media (max-width: 768px), (orientation: portrait), (hover: none) {
+    .page-container {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 768px) {
+    .page-content {
+        padding: 40px 14px;
+        overflow-wrap: break-word;
+    }
+
+    h1 {
+        margin-top: 40px;
+        font-size: 32px;
+    }
+
+    div.slide {
+        padding: 5px 8px;
+    }
+
+    div.formula {
+        box-sizing: border-box;
+        max-width: 100%;
+        padding: 5px 10px;
+    }
+
+    canvas.tissue-plot {
+        max-width: 100%;
+    }
+
+    ol, ul {
+        padding-left: 24px;
+    }
+}
+
+/* Also where the page is a little wider: an explanation could go past its side */
+
+@media (max-width: 1000px) {
+    /* Across the page, wherever the word is */
+    .tooltip {
+        position: static;
+    }
+
+    .tooltip .tooltip-text {
+        box-sizing: border-box;
+        max-width: calc(100vw - 28px);
+        left: 14px;
+        right: 14px;
+        transform: none !important;
+    }
+
+    .tooltip .tooltip-text.top, .tooltip .tooltip-text.bottom {
+        top: auto;
+        bottom: auto;
+        margin-top: 1.6em;
+    }
+
+    .tooltip .tooltip-text::after {
+        display: none;
+    }
+
+    div.page-buttons {
+        right: 10px;
+    }
 }

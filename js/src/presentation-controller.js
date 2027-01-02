@@ -111,7 +111,25 @@ let presentationController = new function () {
             previousSlide();
         };
 
+        listenToSwipes();
+
+        // Every slide is in the history of the browser: going back and forward shows it, with its place in the bar
+        window.addEventListener("hashchange", () => {
+            const index = parseInt(location.hash.substring(1));
+            if (isNaN(index)) {
+                // Back to before the presentation
+                if (presentationMode) togglePresentation(false);
+            } else if (!presentationMode || index != currentSlideIndex) {
+                currentSlideIndex = Math.min(Math.max(index, 0), slides.length - 1);
+                togglePresentation(true);
+            }
+        });
+
         document.addEventListener('keydown', (e) => {
+            const target = e.target;
+            if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)) {
+                return;
+            }
             switch (e.code) {
                 case "KeyS":
                     // Toggles the presentation on and off
@@ -132,19 +150,49 @@ let presentationController = new function () {
     }
 
     /**
+     * What a finger uses in another way: a swipe that starts here does not change the slide.
+     */
+    const USED_BY_FINGERS = "button, a, .button, .tooltip, input, canvas.as-torus";
+
+    /**
+     * Changes the slide with a swipe to the side.
+     */
+    function listenToSwipes() {
+        // Where the finger started, null if it can't be a swipe
+        let start = null;
+
+        document.addEventListener("touchstart", (e) => {
+            const { clientX: x, clientY: y } = e.touches[0];
+            // Two fingers zoom, and in a zoomed page one finger moves it. From the edges the browser goes back
+            const canSwipe = presentationMode && e.touches.length == 1 && (window.visualViewport?.scale ?? 1) < 1.05
+                && x > 20 && x < window.innerWidth - 20 && !e.target.closest(USED_BY_FINGERS);
+            start = canSwipe ? { x, y, time: e.timeStamp } : null;
+        }, { passive: true });
+
+        document.addEventListener("touchend", (e) => {
+            if (!start) return;
+            const dx = e.changedTouches[0].clientX - start.x, dy = e.changedTouches[0].clientY - start.y;
+            // Fast, long enough, and clearly to the side: everything else is scrolling
+            if (e.timeStamp - start.time < 700 && Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) {
+                dx < 0 ? nextSlide() : previousSlide();
+            }
+            start = null;
+        }, { passive: true });
+
+        document.addEventListener("touchcancel", () => start = null);
+    }
+
+    /**
      * Starts or pauses the presentation.
      * @param {boolean} isActive Starts if true, pauses otherwise.
      */
     function togglePresentation(isActive) {
         presentationMode = isActive;
 
-        // Darkens or lightens the background of the body
-        document.body.style = "background: " + (presentationMode ? "var(--hidden)" : "var(--background)") + ";";
-
         // Shows or hides the controls for the presentation
-        presentationControls.style = "visibility: " + (presentationMode ? "visible" : "hidden") + ";";
-        presentationPlay.style = "visibility: " + (presentationMode ? "hidden" : "visible") + ";";
-        presentationPause.style = "visibility: " + (presentationMode ? "visible" : "hidden") + ";";
+        presentationControls.style.opacity = presentationMode ? "1" : "0";
+        presentationPlay.hidden = presentationMode;
+        presentationPause.hidden = !presentationMode;
 
         if (presentationMode) {
             // If presentation mode is active, updates the slides
@@ -153,13 +201,13 @@ let presentationController = new function () {
             // Sets the hash as the currently selected slide index
             window.location.hash = currentSlideIndex;
         } else {
-            // Lightens all the slides background
+            // Shows all the slides
             slides.forEach(slide => {
-                slide.style = "background: var(--background);"
+                slide.style.opacity = "1";
             });
 
             // Deletes the hash
-            history.replaceState("", "", location.pathname);
+            history.replaceState("", "", location.pathname + location.search);
         }
     }
 
@@ -198,20 +246,19 @@ let presentationController = new function () {
         // Sets the hash to the currently selected slide index
         window.location.hash = currentSlideIndex;
 
-        // Sets the background of each slide dark, aside from the currently selected one
+        // Fades each slide, aside from the currently selected one
         for (let i = 0; i < slides.length; i++) {
-            slides[i].style = "background: " + (i == currentSlideIndex ? "var(--background)" : "var(--hidden)") + ";"
-                + "opacity: " + (i == currentSlideIndex ? "1" : ".5") + ";";
+            slides[i].style.opacity = i == currentSlideIndex ? "1" : ".075";
         }
 
         // Updates the progress bar
-        progressBar.style = "width: " + (currentSlideIndex / (slides.length - 1) * 100) + "%";
+        progressBar.style.width = currentSlideIndex / (slides.length - 1) * 100 + "%";
 
         // Scrolls to the correct slide position
         setTimeout(() => {
             slides[currentSlideIndex].scrollIntoView({
                 behavior: 'smooth',
-                block: 'center'
+                block: slides[currentSlideIndex].offsetHeight > window.innerHeight ? 'start' : 'center'
             });
         }, 0);
     }

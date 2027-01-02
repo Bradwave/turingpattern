@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html>
+<html lang="it">
 
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=0.5, maximum-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=0.5">
 
     <meta name="description" content="Turing Pattern">
     <meta name="keywords" content="maths, turing pattern, educational">
@@ -13,7 +13,9 @@
 
     <link rel="icon" type="image/png" href="imgs/icon.png">
     <link rel="stylesheet" href="css/crimson-days.css">
-    <script src="https://cdn.jsdelivr.net/npm/seamless-scroll-polyfill@2.1.3/lib/bundle.min.js"></script>
+    <script src="js/src/language.js"></script>
+    <script src="js/src/theme.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/seamless-scroll-polyfill@2.1.3/lib/bundle.min.js" integrity="sha384-ljIkt2ZSvkEn20X+eR8/ZsrN0BxcAilNa62qWhOPsEAaEF6Skn+Rl6Go542gU26j" crossorigin="anonymous"></script>
 
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 </head>
@@ -36,9 +38,11 @@
             <h1>
                 Morfogenesi & Pattern di Turing
             </h1>
+            <h1 lang="en">Morphogenesis & Turing Patterns</h1>
             <p>
                 <b>Basato su: A. M. Turing, <i>The Chemical Basis of Morphogenesis</i>, 1952</b>
             </p>
+            <p lang="en"><b>Based on: A. M. Turing, <i>The Chemical Basis of Morphogenesis</i>, 1952</b></p>
 
             <div style="height: 20px;"></div>
 
@@ -54,10 +58,25 @@
                     quasi-omogeneità, è possibile assistere a particolari evoluzioni del sistema, causate
                     dall'<b>instabilità</b> dell'equilibrio.
                 </p>
+                <p lang="en">
+                    In his 1952 article, Turing explores <b>reaction-diffusion</b> systems,
+                    with the aim of explaining the mechanisms behind the <b>formation of</b>
+                    anatomical <b>structures</b> in an organism, such as the pigmentation of
+                    tissues. These processes, known as <b>morphogenesis</b>, can be modelled
+                    by a <b>reaction-diffusion</b> system, in which chemical substances —
+                    called morphogens — interact with each other and with the environment.
+                    Starting from an almost homogeneous state, the system can evolve in
+                    peculiar ways, caused by the <b>instability</b> of the equilibrium.
+                </p>
                 <p>
                     Turing si occupa non solamente degli aspetti matematici, ma ricerca anche giustificazioni biologiche
                     e chimiche per le osservazioni da lui effettuate. Questa relazione si concentrerà tuttavia
                     unicamente sulla componente matematica del problema.
+                </p>
+                <p lang="en">
+                    Turing deals not only with the mathematical aspects, but also looks for
+                    biological and chemical reasons for what he observes. This report,
+                    however, will focus only on the mathematical side of the problem.
                 </p>
             </div>
 
@@ -65,11 +84,19 @@
 
             <div class="slide">
                 <h3>L'anello cellulare</h3>
+                <h3 lang="en">The ring of cells</h3>
                 <p>
                     Per illustrare i principi della morfogenesi, consideriamo - seguendo strettamente l'articolo del
                     1952 di Turing - una particolare configurazione: <b>un anello di cellule simili</b>. Pur non essendo
                     riconducibile ad un corrispettivo biologico, questa configurazione facilita l'analisi matematica del
                     problema e la teoria ad essa applicata può essere eventualmente estesa ad altri casi più complessi.
+                </p>
+                <p lang="en">
+                    To illustrate the principles of morphogenesis, let us consider — closely
+                    following Turing's 1952 article — a particular configuration: <b>a ring of
+                    similar cells</b>. Although it has no biological counterpart, this
+                    configuration makes the mathematical analysis of the problem easier, and
+                    the theory behind it can be extended to other, more complex cases.
                 </p>
             </div>
             <div class="slide">
@@ -81,12 +108,27 @@
                     <b>reazione</b> è un aumento o una diminuzione dei morfogeni, che dipende dalla concentrazione degli
                     stessi.
                 </p>
+                <p lang="en">
+                    For simplicity, let us consider for now a system in which only two
+                    morphogens, {1} and {2}, interact with each other. Each cell exchanges the
+                    morphogens with the adjacent cells by <b>diffusion</b>. Moreover, in each
+                    cell the morphogens react with each other and possibly with catalysts and
+                    other molecules, whose supply is assumed — for simplicity — to be
+                    unlimited. The result of this <b>reaction</b> is an increase or a decrease
+                    of the morphogens, which depends on their concentration.
+                </p>
                 <p>
                     Risulta così ovvio il motivo per cui tale sistema è noto come <b><i>reazione-diffusione</i></b>.
                 </p>
+                <p lang="en">This makes it clear why such a system is known as <b><i>reaction-diffusion</i></b>.</p>
                 <p>
                     Si suppone infine che, all'instante $t = 0$, le concentrazioni di $X$ e $Y$ non siano omogenee , a
                     causa di una perturbazione che verrà tuttavia ignorata per $t > 0$.
+                </p>
+                <p lang="en">
+                    Finally, we assume that, at time {1}, the concentrations of {2} and {3}
+                    are not homogeneous, because of a disturbance that will however be ignored
+                    for {4}.
                 </p>
             </div>
             <div class="slide">
@@ -107,45 +149,73 @@
 
                     dove:
                 </p>
+                <p lang="en">
+                    The system can therefore be described by the following {1} differential
+                    equations: {2} where:
+                </p>
                 <ul>
                     <li>
                         $N \in \mathbb{N} \;$ è il numero di cellule nell'anello;
                     </li>
+                    <li lang="en">{1} is the number of cells in the ring;</li>
                     <li>
                         $X_r, Y_r \;$ indicano rispettivamente la concentrazione dei morfogeni $X$ e $Y$ nella cellula
                         $r$;
                     </li>
+                    <li lang="en">
+                        {1} are the concentrations of the morphogens {2} and {3},
+                        respectively, in the cell {4};
+                    </li>
                     <li>
                         $f(X, Y) \, , \; g(X, Y)$ modellizzano la reazione dei morfogeni.
                     </li>
+                    <li lang="en">{1} model the reaction of the morphogens;</li>
                     <li>
                         $\mu \, \; \nu$ sono i coefficienti di diffusione rispettivamente dei morfogeni $X$ e $Y$.
+                    </li>
+                    <li lang="en">
+                        {1} are the diffusion coefficients of the morphogens {2} and {3},
+                        respectively.
                     </li>
                 </ul>
                 <p>
                     Si noti che, data la struttura anulare, la cellula $X_N$ corrisponde alla $X_0$ e, più in generale
                     $X_{r_0} \equiv X_{N - r_0}$.
                 </p>
+                <p lang="en">
+                    Note that, since the cells form a ring, the cell {1} is the same as {2}
+                    and, more generally, {3}.
+                </p>
             </div>
             <div class="slide">
                 L'obiettivo è trovare, tramite opportune semplificazioni e approssimazioni, le <b>soluzioni</b> del
                 sistema.
             </div>
+            <div lang="en">
+                The goal is to find the <b>solutions</b> of the system, with suitable simplifications and approximations.
+            </div>
             <div class="slide">
                 <p>
                     <b>Osservazioni</b>
                 </p>
+                <p lang="en"><b>Remarks</b></p>
                 <ul>
                     <li>
                         Una cellula isolata ha equilibrio $X = h \, , \; Y = k$ quando $f(h, k) = 0 = g(h, k)$.
                     </li>
+                    <li lang="en">An isolated cell has an equilibrium {1} when {2}.</li>
                     <li>
                         Il sistema è pertanto in equilibrio se $X_r = h \, , \; Y_r = k \;\: \forall r = 1, ..., N \,$.
                     </li>
+                    <li lang="en">The system is therefore in equilibrium if {1}.</li>
                     <li>
                         Supponendo di non essere troppo distanti dall'equilibrio, è possibile scrivere $X_r = h + x_r$,
-                        $\, Y_r = k + y_r \,$ e approssimare $f(x + h, y + k) \approx ax + by \, , \; g(x + h, y + k)
-                        \approx cx + dy \,$.
+                        $\, Y_r = k + y_r \,$ e approssimare $f(x + h, y + k) \approx ax + by$,
+                        $g(x + h, y + k) \approx cx + dy$.
+                    </li>
+                    <li lang="en">
+                        Assuming that we are not too far from the equilibrium, we can
+                        write {1}, {2} and approximate {3}, {4}.
                     </li>
                 </ul>
             </div>
@@ -160,6 +230,7 @@
                     \end{cases}
                     \]
                 </p>
+                <p lang="en">The system can then be rewritten in the following form: {1}</p>
             </div>
             <div class="slide">
                 <p>
@@ -190,12 +261,17 @@
                     \end{cases}
                     \]
                 </p>
+                <p lang="en">
+                    With the following change of variables {1} the system can also be reduced
+                    to a <b>linear form</b> with <b>constant coefficients</b>: {2}
+                </p>
             </div>
 
             <!-- SOLUZIONI DEL SISTEMA DISCRETO -->
 
             <div class="slide">
                 <h4>Soluzioni del sistema discreto</h4>
+                <h4 lang="en">Solutions of the discrete system</h4>
                 <p>Detti $p_s$ e $p_s^\prime$ gli autovalori della matrice $
                     \scriptsize
                     \begin{pmatrix}
@@ -238,12 +314,20 @@
                     e^{\Large \frac{2 \pi i r s}{N}} \, .
                     \end{cases}
                     \end{equation}
+                </p>
+                <p lang="en">
+                    Let {1} and {2} be the eigenvalues of the matrix {3}, which therefore
+                    satisfy the equation {4} and let {5} be the components of the associated
+                    eigenvectors, which satisfy {6} Then the solutions of the differential
+                    equations are {7} that is, in terms of {8} and {9}, {10}
+                </p>
             </div>
 
             <!-- SOLUZIONI DEL SISTEMA CONTINUO -->
 
             <div class="slide">
                 <h4>Soluzioni del sistema continuo</h4>
+                <h4 lang="en">Solutions of the continuous system</h4>
                 <p>
                     Il modello può essere esteso al <b>caso continuo</b>, dove $\rho$ è il raggio dell'anello cellulare
                     e
@@ -251,6 +335,12 @@
                     sono
                     $\mu^\prime \,$ e $\nu^\prime$, con $\mu = \mu^\prime \Big(\dfrac{N}{2 \pi \rho} \Big)^2 \,$ e,
                     analogamente, $\nu = \nu^\prime \Big(\dfrac{N}{2 \pi \rho} \Big)^2$.
+                </p>
+                <p lang="en">
+                    The model can be extended to the <b>continuous case</b>, where {1} is the
+                    radius of the ring of cells and {2} describes the position of a point on
+                    the ring. In this case the diffusion coefficients are {3} and {4}, with
+                    {5} and, similarly, {6}.
                 </p>
                 <p>
                     Le equazioni differenziali che descrivono il modello diventano
@@ -289,13 +379,20 @@
                     \end{cases}
                     \end{equation}
                 </p>
+                <p lang="en">
+                    The differential equations that describe the model become {1} with
+                    solutions given by {2} with {3} and {4} roots of {5}, while {6} satisfy
+                    {7}
+                </p>
             </div>
 
             <!-- COMPORTAMENTO DELLE SOLUZIONI -->
 
             <div class="slide">
                 <h4>Comportamento delle soluzioni</h4>
+                <h4 lang="en">Behaviour of the solutions</h4>
                 <p><b>Osservazioni</b></p>
+                <p lang="en"><b>Remarks</b></p>
                 <ul>
                     <li>
                         Data la
@@ -315,25 +412,37 @@
                         </span>,
                         siamo interessati alla sua parte reale.
                     </li>
+                    <li lang="en">
+                        Given the <span class="tooltip"><span class="tooltip-text
+                        bottom">{1}</span>solution of the discrete system</span>, we are
+                        interested in its real part.
+                    </li>
                     <li>
                         Dopo un certo lasso di tempo, la soluzione risulterà dominata dai termini per cui i
                         corrispondenti $p_s$ hanno la parte reale maggiore.
+                    </li>
+                    <li lang="en">
+                        After a certain amount of time, the solution will be dominated by
+                        the terms whose {1} have the largest real part.
                     </li>
                     <li>
                         Se $p_{s_0}$ è tra questi, allora anche
                         $p_{N - s_0}$ lo è, perché $\: \sin^2 {\large \frac{\pi (N - s_0)}{N}} = \sin^2 {\large
                         \frac{\pi s_0}{N}}$.
                     </li>
+                    <li lang="en">If {1} is one of these, then so is {2}, because {3}.</li>
                     <li style="margin-top: 10px">
                         Vale $\, \textrm{Re} (p_{s_0}) = \textrm{Re} (p_{s_0}^\prime) = \textrm{Re} (p_{\small N - s_0})
                         = \textrm{Re} (p_{\small N - s_0}^\prime) \,$.
                     </li>
+                    <li lang="en">We have {1}.</li>
                 </ul>
             </div>
             <div class="slide">
                 <p>
                     Per il sistema discreto, si distinguono così <b>due macro-casi</b>:
                 </p>
+                <p lang="en">For the discrete system, we can thus distinguish <b>two main cases</b>:</p>
                 <ul>
                     <li>
                         <span style="margin-right: 10px">
@@ -355,6 +464,11 @@
                         \end{cases}
                         \end{equation}
                     </li>
+                    <li lang="en">
+                        <span style="margin-right: 10px"><i><b>Stationary:</b></i></span>
+                        if {1} is real, then {2} and {3} tend asymptotically to the form
+                        {4}
+                    </li>
                     <li>
                         <span style="margin-right: 10px">
                             <i><b>Oscillatorio:</b></i>
@@ -372,12 +486,17 @@
                         \end{cases}
                         \end{equation}
                     </li>
+                    <li lang="en">
+                        <span style="margin-right: 10px"><i><b>Oscillatory:</b></i></span>
+                        if {1} is complex, with {2}, then {3} and {4} tend to the form {5}
+                    </li>
                 </ul>
             </div>
             <div class="slide">
                 <p>
                     Nel caso continuo, questi corrispondono ai seguenti macro-casi:
                 </p>
+                <p lang="en">In the continuous case, these correspond to the following main cases:</p>
                 <ul>
                     <li>
                         <span style="margin-right: 10px">
@@ -391,6 +510,10 @@
                         y_\theta - k = 2 \, \text{Re}\Big( C_{s_0} \, e^{i \theta s_0 + I t} \Big)
                         \end{cases}
                         \end{equation}
+                    </li>
+                    <li lang="en">
+                        <span style="margin-right: 10px"><i><b>Stationary:</b></i></span>
+                        if {1} is real, then {2}
                     </li>
                     <li>
                         <span style="margin-right: 10px">
@@ -407,12 +530,17 @@
                         \end{cases}
                         \end{equation}
                     </li>
+                    <li lang="en">
+                        <span style="margin-right: 10px"><i><b>Oscillatory:</b></i></span>
+                        if {1} is complex, then {2}
+                    </li>
                 </ul>
             </div>
             <div class="slide">
                 <p>
                     <b>Osservazioni</b>
                 </p>
+                <p lang="en"><b>Remarks</b></p>
                 <ul>
                     <li>
                         Nel caso <b>stazionario</b>, si possono appunto osservare onde stazionarie aventi $s_0$ creste e
@@ -439,10 +567,26 @@
                         il pattern di un morfogeno determina quello dell'altro. Inoltre, quando il sistema è instabile,
                         ovvero $I > 0$, le onde divento via via più pronunciate.
                     </li>
+                    <li lang="en">
+                        In the <b>stationary</b> case, we can indeed observe stationary
+                        waves with {1} crests and troughs along the ring. Since the
+                        coefficients {2} and {3} are <span class="tooltip"><span
+                        class="tooltip-text bottom"><span style="display: block;
+                        font-size: 11pt;"><b>Discrete case</b>: {4}</span><span
+                        style="display: block; font-size: 11pt;"><b>Continuous
+                        case</b>:<br>{5}</span></span>related to each other</span>, the
+                        pattern of one morphogen determines that of the other. Moreover,
+                        when the system is unstable, that is {6}, the waves become more
+                        and more pronounced.
+                    </li>
                     <li>
                         Nel caso <b>oscillatorio</b>, si formano due onde che si muovono in direzioni opposte lungo
                         l'anello, con frequenza
                         $\, \dfrac{\omega}{2 \pi}$.
+                    </li>
+                    <li lang="en">
+                        In the <b>oscillatory</b> case, two waves form and move in
+                        opposite directions along the ring, with frequency {1}.
                     </li>
                 </ul>
                 <p>
@@ -452,15 +596,29 @@
                     ottenibili solamente con tre o più morfogeni. Ci limiteremo tuttavia all'analisi dei sistemi con due
                     morfogeni.
                 </p>
+                <p lang="en">
+                    The wavelength depends not only on the parameters of the system, but — in
+                    the continuous case — also on the size of the ring, which has to be a
+                    multiple of it. Based on the wavelength, it is then possible to
+                    distinguish further <b>subcases</b>, six in total, two of which can only
+                    be obtained with three or more morphogens. We will however limit ourselves
+                    to the analysis of systems with two morphogens.
+                </p>
             </div>
 
             <!-- CASO A -->
 
             <div class="slide">
                 <h5>Caso stazionario, lunghezza d'onda $\gg 1$</h5>
+                <h5 lang="en">Stationary case, wavelength {1}</h5>
                 <p>
                     Il contenuto di tutte le cellule è identico e non si osservano flussi evidenti causati dalla
                     diffusione. Le cellule si comportano pertanto come se fossero <b>isolate</b>.
+                </p>
+                <p lang="en">
+                    The content of all the cells is the same, and no evident flows caused by
+                    diffusion can be observed. The cells therefore behave as if they were
+                    <b>isolated</b>.
                 </p>
                 <p>
                     Questa configurazione si può ottenere quando $\, \mu = \nu = \frac{1}{4}$, $\, a = d$, $\, b = c =
@@ -468,10 +626,20 @@
                     In tal caso, $\, p_s = a - \sin^2 {\large \frac{\pi s}{N}} + 1 \,$ è <b>reale</b> ed massimo per $s
                     = 0$. Per $\, a > 1$, il sistema è dunque <b>instabile</b>.
                 </p>
+                <p lang="en">
+                    This configuration can be obtained when {1}, {2}, {3}.<br> In this case,
+                    {4} is <b>real</b> and largest for {5}. For {6}, the system is therefore
+                    <b>unstable</b>.
+                </p>
                 <p>
                     <b>Nota:</b> le ondulazioni visibili nel grafico di tempo non sono direttamente prodotti
                     dall'evoluzione del sistema, ma sono causati dal rumore introdotto nella configurazione iniziale,
                     che viene via via amplificato.
+                </p>
+                <p lang="en">
+                    <b>Note:</b> the ripples that can be seen in the graph are not directly
+                    produced by the evolution of the system, but are caused by the noise in
+                    the initial configuration, which is gradually amplified.
                 </p>
                 <div class="plot-container" id="plot-1" style="margin-top: 20px;">
                     <canvas class="ring-plot" id="canvas-1" tabindex="1" style="height: 300px;"></canvas>
@@ -495,6 +663,12 @@
                     l'equilibrio sembra essere raggiunto indipendentemente dal <b>rumore</b> introdotto iniziale nel
                     sistema.
                 </p>
+                <p lang="en">
+                    During my explorations, I noticed that, for the configuration {1}, the
+                    system seems to tend <b>asymptotically</b> to an equilibrium. What is
+                    particularly interesting is that the equilibrium seems to be reached
+                    regardless of the initial <b>noise</b> in the system.
+                </p>
                 <div class="plot-container" id="plot-2">
                     <canvas class="ring-plot" id="canvas-2" tabindex="2" style="height: 100px;"></canvas>
                     <div id="loader-2" class="plot loader"></div>
@@ -517,6 +691,11 @@
                     Introducendo invece un <b>rumore continuo nel tempo</b>, il sistema sembra <b>stabilizzarsi</b>, ma
                     - come ci si aspetterebbe - non raggiunge uno stato di equilibrio definitivo come nel caso
                     precedente.
+                </p>
+                <p lang="en">
+                    If instead there is <b>noise continuously in time</b>, the system seems to
+                    <b>stabilise</b>, but — as one would expect — it does not reach a final
+                    state of equilibrium as in the previous case.
                 </p>
                 <div class="plot-container" id="plot-3">
                     <canvas class="ring-plot" id="canvas-3" tabindex="3" style="height: 100px;"></canvas>
@@ -570,6 +749,16 @@
                     \dfrac{\sqrt{-bc}}{\mu^\prime - \mu^\prime} \, .
                     \]
                 </p>
+                <p lang="en">
+                    By studying the continuous case, for a ring with a radius {1} large enough
+                    to fit any kind of wave, it is possible to find more precise conditions
+                    for the various subcases. Let {2}, where {3} is the wavelength; then {4}
+                    can be written as a function of {5}: {6} The real part of {7} represents
+                    the <b>instability</b> of the waves with wavelength {8}. The dominant
+                    component of the solution is given by the maximum of {9}, which is found
+                    for {10}, or for {11}, or for an intermediate point, {12} from which we
+                    get {13}
+                </p>
             </div>
             <div class="slide">
                 <p>
@@ -605,21 +794,40 @@
                     L'<b>instabilità</b> della soluzione è verificata per $\, p_s > 0$, ovvero $\, a + d > 0 \,$ oppure
                     $\, bc \gt ad$.
                 </p>
+                <p lang="en">
+                    For the <b>dominant wave</b> to be <b>stationary</b>, we first need <span
+                    class="tooltip"><span class="tooltip-text bottom">{1}</span>{2}</span> to
+                    be <b>real</b>, that is {3} Moreover, in order to have {4} (or rather
+                    {5}), we can set {6}. Combining all the conditions with the fact that
+                    there must be no intermediate {7} for which {8} is largest, we find that
+                    the case we want is given by {9} or by {10} and {11} The solution is
+                    <b>unstable</b> for {12}, that is {13} or {14}.
+                </p>
             </div>
 
             <!-- CASO B  -->
 
             <div class="slide">
                 <h5>Caso oscillatorio, lunghezza d'onda $\gg 1$</h5>
+                <h5 lang="en">Oscillatory case, wavelength {1}</h5>
                 <p>
                     Come per l'analogo stazionario, le cellule si comportano come se fossero <b>isolate</b>. In tal
                     caso, tuttavia, l'allontanamento dall'equilibrio segue un moto oscillatorio.
+                </p>
+                <p lang="en">
+                    As in the similar stationary case, the cells behave as if they were
+                    <b>isolated</b>. In this case, however, they move away from the
+                    equilibrium while oscillating.
                 </p>
                 <p>
                     Questa configurazione si può ottenere quando $\, \mu = \nu = \frac{1}{4}$, $\, a = d$, $\, b = -c =
                     1$.<br>
                     In tal caso, $\, p_s = a - \sin^2 \frac{\pi s}{N} \pm i \,$ è <b>complesso</b> e la parte reale è
                     massima per $\, s = 0$.
+                </p>
+                <p lang="en">
+                    This configuration can be obtained when {1}, {2}, {3}.<br> In this case,
+                    {4} is <b>complex</b> and its real part is largest for {5}.
                 </p>
                 <div class="plot-container" id="plot-4" style="margin-top: 20px;">
                     <canvas class="ring-plot" id="canvas-4" tabindex="4" style="height: 300px;"></canvas>
@@ -642,6 +850,11 @@
                     sembra tendere <b>asintoticamente</b> all'equilibrio, indipendentemente dal <b>rumore</b> introdotto
                     iniziale nel sistema.
                 </p>
+                <p lang="en">
+                    As in the stationary case, I found the configuration {1}, for which the
+                    system seems to tend <b>asymptotically</b> to the equilibrium, regardless
+                    of the initial <b>noise</b> in the system.
+                </p>
                 <div class="plot-container" id="plot-5">
                     <canvas class="ring-plot" id="canvas-5" tabindex="5" style="height: 100px;"></canvas>
                     <div id="loader-5" class="plot loader"></div>
@@ -663,6 +876,11 @@
                 <p>
                     Un <b>rumore continuo nel tempo</b> non impedisce al sistema di <b>stabilizzarsi</b>, ma - come
                     previsto - non si verifica l'avvicinamento asintotico all'equilibrio.
+                </p>
+                <p lang="en">
+                    <b>Noise continuously in time</b> does not prevent the system from
+                    <b>stabilising</b> but, as expected, there is no asymptotic approach to
+                    the equilibrium.
                 </p>
                 <div class="plot-container" id="plot-6">
                     <canvas class="ring-plot" id="canvas-6" tabindex="6" style="height: 100px;"></canvas>
@@ -725,10 +943,22 @@
 
                     L'<b>instabilità</b> è data banalmente da $\, a + d \gt 0$.
                 </p>
+                <p lang="en">
+                    The oscillatory case occurs for <span class="tooltip"><span
+                    class="tooltip-text bottom">{1}</span>{2}</span> complex, so we need {3}
+                    Moreover, as in the stationary case, {4} is given by {5}. However, <span
+                    class="tooltip"><span class="tooltip-text bottom" style="width: 320px;
+                    font-size: 11pt; padding: 15px; text-align: left;">My guess is that the
+                    condition comes from the inequalities of the cases that follow, in
+                    particular that of the stationary waves with finite
+                    wavelength.</span>Turing refines the resulting inequality</span>,
+                    obtaining {6} The <b>instability</b> is simply given by {7}.
+                </p>
             </div>
 
             <div class="slide">
                 <h5>Caso stazionario, lunghezza d'onda breve</h5>
+                <h5 lang="en">Stationary case, short wavelength</h5>
                 <p>
                     In questo caso, le onde risultanti sono stazionarie, ma la lunghezza d'onda estremamente breve
                     genera <b>pattern frastagliati</b>.<br>
@@ -744,12 +974,26 @@
                     \;\,
                     s = \dfrac{1}{2} (N - 1) \,$.
                 </p>
+                <p lang="en">
+                    In this case the resulting waves are stationary, but the extremely short
+                    wavelength gives <b>jagged patterns</b>.<br> The configurations that
+                    follow are generated by {1}, {2}, {3}, {4} with {5}. In this case, {6} and
+                    it is largest when {7} is largest, that is {8}.
+                </p>
                 <p>
                     In generale, il contenuto di ogni cellula tenderà ad essere quanto <b>più diverso possibile</b> da
                     quello delle <b>cellule adiacenti</b>. Come si può osservare, per un numero di cellule
                     sufficientemente grande, nonostante la generale frastagliatura, esistono punti in cui la differenza
                     tra il contenuto di due cellule adiacenti è contenuta, mentre altri è più marcata. In caso di
                     instabilità, la differenza crescerà con l'avanzare del tempo.
+                </p>
+                <p lang="en">
+                    In general, the content of each cell will tend to be <b>as different as
+                    possible</b> from that of the <b>adjacent cells</b>. As can be seen, for a
+                    large enough number of cells, despite the general jaggedness, there are
+                    points where the difference between the content of two adjacent cells is
+                    small, and others where it is more marked. In case of instability, the
+                    difference will grow as time goes on.
                 </p>
                 <div class="plot-container" id="plot-7" style="margin-top: 10px;">
                     <canvas class="ring-plot" id="canvas-7" tabindex="7" style="height: 150px"></canvas>
@@ -774,9 +1018,14 @@
                 <p>
                     Esistono configurazioni dei parametri per cui il sistema sembra raggiungere un equilibrio.
                 </p>
+                <p lang="en">
+                    There are configurations of the parameters for which the system seems to
+                    reach an equilibrium.
+                </p>
                 <p>
                     Ad esempio, il grafico seguente è generato da $\, J_1 = 0.21$.
                 </p>
+                <p lang="en">For example, the following graph is generated by {1}.</p>
                 <div class="plot-container" id="plot-8" style="margin-top: 20px;">
                     <canvas class="ring-plot" id="canvas-8" tabindex="8" style="height: 150px"></canvas>
                     <div id="loader-8" class="plot loader"></div>
@@ -798,6 +1047,10 @@
                 <p>
                     Per $\, J_1 = 0.20$, le onde sembrano via via appiattirsi, tendendo asintoticamente ad uno stato di
                     equilibrio.
+                </p>
+                <p lang="en">
+                    For {1}, the waves seem to gradually flatten, tending asymptotically to a
+                    state of equilibrium.
                 </p>
                 <div class="plot-container" id="plot-9" style="margin-top: 10px;">
                     <canvas class="ring-plot" id="canvas-9" tabindex="9" style="height: 150px"></canvas>
@@ -826,6 +1079,12 @@
                     + 2 \,$ e $\, r - 2$, ma quanto più dissimile da quello delle cellule adiacenti $\, r + 1 \,$ e $\,
                     r - 1 \,$.
                 </p>
+                <p lang="en">
+                    When the number of cells {1} is small, two different phenomena can be
+                    observed. For <b>even</b> {2}, the content of each cell {3} will tend to
+                    be similar to that of the cells {4} and {5}, but as different as possible
+                    from that of the adjacent cells {6} and {7}.
+                </p>
                 <div class="plot-container" id="plot-10" style="margin-top: 10px;">
                     <canvas class="ring-plot" id="canvas-10" tabindex="10" style="height: 150px"></canvas>
                     <div id="loader-10" class="plot loader"></div>
@@ -847,6 +1106,11 @@
                 <p style="margin-top: 10px;">
                     Per $N$ <b>dispari</b>, invece, ciò non è possibile e - tendenzialmente - la differenza tra cellule
                     adiacenti sarà contenuta in un punto dell'anello e massima nel punto diametralmente opposto.
+                </p>
+                <p lang="en">
+                    For <b>odd</b> {1}, instead, this is not possible and the difference
+                    between adjacent cells will tend to be small at one point of the ring, and
+                    largest at the opposite point.
                 </p>
                 <div class="plot-container" id="plot-11" style="margin-top: 10px;">
                     <canvas class="ring-plot" id="canvas-11" tabindex="11" style="height: 150px"></canvas>
@@ -898,17 +1162,33 @@
                     ovvero $bc \lt 0 \,$ (per garantire l'esistenza di $U$) e, supponendo $\, \mu^\prime > \nu^\prime$,
                     $\, \nu \to 0^+$. L'<b>instabilità</b> è data da $\, a + d \gt 0$.
                 </p>
+                <p lang="en">
+                    The case of stationary waves with wavelength {1} (in the continuous case)
+                    occurs for <span class="tooltip"><span class="tooltip-text
+                    bottom">{2}</span>{3}</span> <b>real</b> with <span class="tooltip"><span
+                    class="tooltip-text bottom">{4}</span>{5}</span>, that is {6} (to
+                    guarantee that {7} exists) and, assuming {8}, {9}. The <b>instability</b>
+                    is given by {10}.
+                </p>
             </div>
 
             <!-- CASO D -->
 
             <div class="slide">
                 <h5>Caso stazionario, lunghezza d'onda finita</h5>
+                <h5 lang="en">Stationary case, finite wavelength</h5>
                 <p>
                     Il seguente è il caso più <b>rilevante</b> dal punto di vista della <b>biologia</b>, poiché la
                     concentrazione dei morfogeni nelle cellule è determinato da un'onda con lunghezza d'onda finita. Se
                     si immagina che i morfogeni determino il <b>colore di un tessuto</b>, ad esempio, una configurazione
                     di questo determinerebbe la formazione di <b>motivi striati</b>.
+                </p>
+                <p lang="en">
+                    This is the most <b>relevant</b> case from the point of view of
+                    <b>biology</b>, since the concentration of the morphogens in the cells
+                    follows a wave with a finite wavelength. If we imagine that the morphogens
+                    determine the <b>colour of a tissue</b>, for example, a configuration of
+                    this kind would lead to the formation of <b>stripes</b>.
                 </p>
                 <p>
                     Una simile configurazione è generata, ad esempio, da $\, \mu = 1$, $\, \nu = \dfrac{1}{2}$, $\, a =
@@ -931,6 +1211,12 @@
 
                     che ha una soluzione $\, p_s = J_2 \,$ per $\, U_s = \dfrac{1}{2} \,$. Nel grafico che segue $\, p_s
                     = J_2 = 0$.
+                </p>
+                <p lang="en">
+                    Such a configuration is generated, for example, by {1}, {2}, {3}, {4},
+                    {5}, {6}. Therefore <span class="tooltip"><span class="tooltip-text
+                    bottom">{7}</span>{8} solves</span> {9} which has a solution {10} for
+                    {11}. In the following graph {12}.
                 </p>
                 <!-- p>
                     Poiché $\lambda = {\large
@@ -961,6 +1247,10 @@
                     Per $p_s = J_2 \lt 0$, l'onda si appiattisce, tendendo asintoticamente ad uno stato di equilibrio
                     <b>stabile</b>.
                 </p>
+                <p lang="en">
+                    For {1}, the wave flattens, tending asymptotically to a <b>stable</b>
+                    state of equilibrium.
+                </p>
                 <div class="plot-container" id="plot-14" style="margin-top: 15px;">
                     <canvas class="ring-plot" id="canvas-14" tabindex="14" style="height: 150px;"></canvas>
                     <div id="loader-14" class="plot loader"></div>
@@ -982,6 +1272,7 @@
                 <p>
                     Mentre, per $\, p_s = J_2 \gt 0 \,$ il sistema è <b>instabile</b>.
                 </p>
+                <p lang="en">For {1}, instead, the system is <b>unstable</b>.</p>
                 <div class="plot-container" id="plot-15" style="margin-top: 15px;">
                     <canvas class="ring-plot" id="canvas-15" tabindex="15" style="height: 150px;"></canvas>
                     <div id="loader-15" class="plot loader"></div>
@@ -1035,6 +1326,14 @@
                         $\, U_s > 0 \,$
                     </span>
                 </p>
+                <p lang="en">
+                    The continuous, stationary case with finite wavelength occurs for {1},
+                    which guarantees the existence of <span class="tooltip"><span
+                    class="tooltip-text bottom">{2}</span>{3}</span>, and for {4} The first
+                    inequality is found by imposing {5}. The second one, instead, guarantees
+                    <span class="tooltip"><span class="tooltip-text
+                    bottom">{6}</span>{7}</span>
+                </p>
                 <p>
                     Il sistema è <b>instabile</b> se
                     <span class="tooltip">
@@ -1054,18 +1353,28 @@
                     \sqrt{\dfrac{\nu^\prime}{\mu^\prime}} \Bigg) > 2 \, .
                     \]
                 </p>
+                <p lang="en">
+                    The system is <b>unstable</b> if <span class="tooltip"><span
+                    class="tooltip-text bottom">{1}</span>{2}</span>, that is {3}
+                </p>
             </div>
 
             <!-- ALTRI CASI OSCILLATORI -->
 
             <div class="slide">
                 <h5>Altri casi</h5>
+                <h5 lang="en">Other cases</h5>
                 <p>
                     Due ulteriori casi oscillatori sono ottenibili considerando sistemi con <b>tre morfogeni</b>.
+                </p>
+                <p lang="en">
+                    Two more oscillatory cases can be obtained by considering systems with
+                    <b>three morphogens</b>.
                 </p>
                 <p>
                     <b>Caso oscillatorio, lunghezza d'onda finita</b>
                 </p>
+                <p lang="en"><b>Oscillatory case, finite wavelength</b></p>
                 <div class="plot-container" id="plot-20" style="margin-top: 15px;">
                     <canvas class="ring-plot" id="canvas-20" tabindex="20" style="height: 150px;"></canvas>
                     <div id="loader-20" class="plot loader"></div>
@@ -1087,6 +1396,7 @@
                 <p>
                     <b>Caso oscillatorio, lunghezza d'onda breve</b>
                 </p>
+                <p lang="en"><b>Oscillatory case, short wavelength</b></p>
                 <div class="plot-container" id="plot-21" style="margin-top: 15px;">
                     <canvas class="ring-plot" id="canvas-21" tabindex="21" style="height: 150px;"></canvas>
                     <div id="loader-21" class="plot loader"></div>
@@ -1115,7 +1425,17 @@
                 <p>
                     <b>Modello generale per due morfogeni</b>
                 </p>
-                <div class="plot-container" id="plot-16" style="margin-top: 15px;">
+                <p lang="en"><b>General model for two morphogens</b></p>
+                <p>
+                    \[
+                    \begin{cases}
+                    \dfrac{dx_r}{dt} = \class{param}{a} x_r + \class{param}{b} y_r + \class{param}{\mu} (x_{r + 1} - 2x_r + x_{r-1}) \\[1em]
+                    \dfrac{dy_r}{dt} = \class{param}{c} x_r + \class{param}{d} y_r + \class{param}{\nu} (y_{r + 1} - 2y_r + y_{r-1})
+                    \end{cases}
+                    \]
+                </p>
+                <div class="examples" id="ring-examples"></div>
+                <div class="plot-container pinned" id="plot-16">
                     <canvas class="ring-plot" id="canvas-16" tabindex="16" style="height: 150px;"></canvas>
                     <div id="loader-16" class="plot loader"></div>
                     <div class="plot-controls">
@@ -1132,52 +1452,9 @@
                             </span>
                         </div>
                     </div>
+                    <output class="model-state" id="ring-state"></output>
                 </div>
-                <div class="input-container" id="input-container">
-                    <div>
-                        <div>
-                            #iters:
-                            <input id="iters" class="input-box" type="text" maxlength="5" value="400">
-                            v-scale:
-                            <input id="v-scale" class="input-box" type="text" maxlength="5" value="600">
-                            v-offset:
-                            <input id="v-offset" class="input-box" type="text" maxlength="5" value="0.5">
-                        </div>
-                        <div style="margin-top: 5px;">
-                            #cells:
-                            <input id="num-of-cells" class="input-box" type="text" maxlength="5" value="100">
-                            dt:
-                            <input id="dt" class="input-box" type="text" maxlength="5" value="0.05">
-                            noise:
-                            <input id="noise" class="input-box" type="text" maxlength="5" value="0.05">
-                            noise-2:
-                            <input id="noise-2" class="input-box" type="text" maxlength="5" value="0">
-                        </div>
-                        <div style="margin-top: 5px;">
-                            eq-x:
-                            <input id="eq-x" class="input-box" type="text" maxlength="5" value="0">
-                            eq-y:
-                            <input id="eq-y" class="input-box" type="text" maxlength="5" value="0">
-                            squared:
-                            <input id="squared" class="input-box" type="text" maxlength="5" value="false">
-                        </div>
-                        <div style="margin-top: 5px;">
-                            mu:
-                            <input id="mu" class="input-box" type="text" maxlength="5" value="1">
-                            nu:
-                            <input id="nu" class="input-box" type="text" maxlength="5" value="0">
-                            a:
-                            <input id="a" class="input-box" type="text" maxlength="5" value="-0.1">
-                            b:
-                            <input id="b" class="input-box" type="text" maxlength="5" value="1">
-                            c:
-                            <input id="c" class="input-box" type="text" maxlength="5" value="-1">
-                            d:
-                            <input id="d" class="input-box" type="text" maxlength="5" value="0.1">
-                        </div>
-                    </div>
-                </div>
-                <p></p>
+                <div class="model-controls" id="ring-controls"></div>
             </div>
 
             <div style="height: 50px;"></div>
@@ -1186,29 +1463,48 @@
 
             <div class="slide">
                 <h3>Ulteriori considerazioni</h3>
+                <h3 lang="en">Further considerations</h3>
                 <p>
                     Nel proseguo dell'articolo, Turing esplora più nel dettaglio ulteriori questioni matematiche, tra
                     cui
+                </p>
+                <p lang="en">
+                    In the rest of the article, Turing explores other mathematical questions
+                    in more detail, including
                 </p>
                 <ul>
                     <li>
                         l'applicazione di un <b>rumore continuo</b> alla concentrazione dei morfogeni;
                     </li>
+                    <li lang="en">
+                        the application of <b>continuous noise</b> to the concentration of
+                        the morphogens;
+                    </li>
                     <li>
                         reazioni $\, f \,$ e $\, g \,$ <b>non lineari</b>;
                     </li>
+                    <li lang="en"><b>non-linear</b> reactions {1} and {2};</li>
                     <li>
                         diverse approssimazioni per il caso stazionario con lunghezza d'onda $\, \lambda \gg 1$.
                     </li>
+                    <li lang="en">various approximations for the stationary case with wavelength {1}.</li>
                 </ul>
                 <p>
                     Questi temi non saranno tuttavia affrontati in questa relazione.
                 </p>
+                <p lang="en">These topics, however, will not be covered in this report.</p>
                 <p>
                     Particolarmente interessante — dato l'anno della pubblicazione, il 1952 — è il fatto che Turing
                     riconosca il ruolo che un <b>computer</b> potrebbe svolgere nella comprensione del problema,
                     soprattutto per quanto riguarda il caso non lineare. Per questa ragione, ho pensato che l'inclusione
                     dei grafici dinamici potesse essere uno strumento in sintonia con il pensiero dell'autore.
+                </p>
+                <p lang="en">
+                    It is particularly interesting — given the year of publication, 1952 —
+                    that Turing recognises the role that a <b>computer</b> could play in
+                    understanding the problem, especially in the non-linear case. For this
+                    reason, I thought that including dynamic graphs could be in tune with the
+                    author's thinking.
                 </p>
             </div>
 
@@ -1218,6 +1514,7 @@
 
             <div class="slide" style="margin-top: 2em">
                 <h3>Tessuto cellulare</h3>
+                <h3 lang="en">Cellular tissue</h3>
                 <p>
                     È possibile estendere il modello di reazione-diffusione a sistemi più complessi, come ad esempio una
                     <b>superficie piana</b> composta da cellule. Nel caso che segue, si considera un griglia quadrata.
@@ -1226,6 +1523,16 @@
                     la diffusione coinvolge queste unità. Dato il costo computazionale, per ottenere l'illusione di un
                     tessuto esteso, alla griglia è stata applicata una topologia toroidale — detto banalmente, si
                     comporta come la griglia del celebre gioco <i>Snake</i>.
+                </p>
+                <p lang="en">
+                    The reaction-diffusion model can be extended to more complex systems, such
+                    as a <b>flat surface</b> made of cells. In what follows, we consider a
+                    square grid. Each unit of the grid (pixel) corresponds to a cell. Each
+                    cell borders on the eight cells around it (four with a side in common,
+                    four with a corner in common), so diffusion involves these units. Given
+                    the computational cost, to get the illusion of a large tissue, the grid
+                    has been given the topology of a torus — put simply, it behaves like the
+                    grid of the famous game <i>Snake</i>.
                 </p>
                 <p>
                     Per modellizzare il sistema, è stata implementata la seguente formulazione:
@@ -1241,82 +1548,61 @@
 
                     dove
                 </p>
+                <p lang="en">To model the system, the following formulation has been implemented: {1} where</p>
                 <ul>
                     <li>
                         $i, \, j \,$ sono le coordinate della cellula;
                     </li>
+                    <li lang="en">{1} are the coordinates of the cell;</li>
                     <li>
                         $\nabla \,$ indica un prodotto di convoluzione bidimensionale, con pesi $\, - 1 \,$ per la
                         cellula $\, (i, j) \,$, $\, \frac{1}{2} \,$ per quelle lateralmente adiacenti, $\, \frac{1}{4}
                         \,$ per quelle diagonalmente adiacenti;
                     </li>
+                    <li lang="en">
+                        {1} is a two-dimensional convolution, with weights {2} for the
+                        cell {3}, {4} for the cells that share a side with it, {5} for
+                        those that share a corner;
+                    </li>
                     <li>
                         $f \,$ è il cosiddetto fattore <i>feed</i>;
                     </li>
+                    <li lang="en">{1} is the so-called <i>feed</i> rate;</li>
                     <li>
                         $k \,$ è il fattore <i>kill</i>.
                     </li>
+                    <li lang="en">{1} is the <i>kill</i> rate.</li>
                 </ul>
                 <p>
                     Fonte: <a href="http://karlsims.com/rd.html">karlsims.com/rd.html</a>
                 </p>
+                <p lang="en">Source: <a href="http://karlsims.com/rd.html">karlsims.com/rd.html</a></p>
             </div>
             <div class="slide">
-                <div class="plot-container" id="plot-17" style="margin-top: 15px;">
-                    <div class="canvas-container">
-                        <canvas class="tissue-plot" id="canvas-17" tabindex="17"></canvas>
-                    </div>
-                    <div id="loader-17" class="plot loader"></div>
-                    <div class="plot-controls">
-                        <div>
-                            <span class="material-icons button" id="play-pause-17">
-                                play_arrow
-                            </span>
-                            <span class="material-icons button" id="skip-17">
-                                skip_next
-                            </span>
-                            <span style="margin-right: 10px;"></span>
-                            <span class="material-icons button" id="refresh-17">
-                                refresh
-                            </span>
+                <div class="examples" id="tissue-examples"></div>
+                <div class="side-by-side">
+                    <div class="plot-container pinned" id="plot-17">
+                        <div class="canvas-container">
+                            <canvas class="tissue-plot" id="canvas-17" tabindex="17"></canvas>
+                        </div>
+                        <div id="loader-17" class="plot loader"></div>
+                        <div class="plot-controls">
+                            <div>
+                                <span class="material-icons button" id="play-pause-17">
+                                    play_arrow
+                                </span>
+                                <span class="material-icons button" id="skip-17">
+                                    skip_next
+                                </span>
+                                <span style="margin-right: 10px;"></span>
+                                <span class="material-icons button" id="refresh-17">
+                                    refresh
+                                </span>
+                            </div>
                         </div>
                     </div>
+                    <div class="model-controls" id="tissue-controls"></div>
                 </div>
-                <div class="input-container" id="input-container-2">
-                    <div>
-                        <div>
-                            #iters:
-                            <input id="t-iters" class="input-box" type="text" maxlength="5" value="inf">
-                            #cells:
-                            <input id="t-num-of-cells" class="input-box" type="text" maxlength="5" value="100">
-                            reps:
-                            <input id="t-reps" class="input-box" type="text" maxlength="5" value="5">
-                            dt:
-                            <input id="t-dt" class="input-box" type="text" maxlength="5" value="1">
-                        </div>
-                        <div style="margin-top: 5px;">
-                            eq-x:
-                            <input id="t-eq-x" class="input-box" type="text" maxlength="5" value="1">
-                            eq-y:
-                            <input id="t-eq-y" class="input-box" type="text" maxlength="5" value="0">
-                            noise:
-                            <input id="t-noise" class="input-box" type="text" maxlength="5" value="0.25">
-                            noise-2:
-                            <input id="t-noise-2" class="input-box" type="text" maxlength="5" value="0.05">
-                        </div>
-                        <div style="margin-top: 5px;">
-                            mu:
-                            <input id="t-mu" class="input-box" type="text" maxlength="5" value="1">
-                            nu:
-                            <input id="t-nu" class="input-box" type="text" maxlength="5" value="0.5">
-                            feed:
-                            <input id="t-feed" class="input-box" type="text" maxlength="5" value="0.055">
-                            kill:
-                            <input id="t-kill" class="input-box" type="text" maxlength="5" value="0.062">
-                        </div>
-                    </div>
-                </div>
-                <p></p>
             </div>
 
             <div style="height: 125px;"></div>
@@ -1327,6 +1613,7 @@
                 <p>
                     <b>Bibliografia</b>
                 </p>
+                <p lang="en"><b>Bibliography</b></p>
                 <ul>
                     <li>
                         A. M. Turing,
@@ -1347,6 +1634,7 @@
                 <p>
                     <b>Sitografia</b>
                 </p>
+                <p lang="en"><b>Websites</b></p>
                 <ul>
                     <li>
                         K. Sims, <i>Reaction-Diffusion Tutorial</i>, via
@@ -1374,17 +1662,24 @@
                     Software liberamente distribuito con licenza MIT. Source code: <a
                         href="https://github.com/Bradwave/turingpattern">github.com/Bradwave/turingpattern</a>
                 </p>
+                <p lang="en">
+                    Software freely distributed under the MIT license. Source code: <a
+                    href="https://github.com/Bradwave/turingpattern">github.com/Bradwave/turingpattern</a>
+                </p>
             </div>
 
         </main>
 
-        <div class="play-pause-controls">
-            <span id="presentation-play" class="material-icons button play">
-                present_to_all
-            </span>
-            <span id="presentation-pause" class="material-icons button pause">
-                pause_presentation
-            </span>
+        <div class="page-buttons">
+            <button type="button" id="presentation-play" title="Presentazione (S)" data-en="Presentation (S)">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3ZM12 16V9M9 11.5 12 8.5l3 3"/></svg>
+            </button>
+            <button type="button" id="presentation-pause" title="Esci dalla presentazione (S)" data-en="Leave the presentation (S)" hidden>
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3ZM10 9.5v5M14 9.5v5"/></svg>
+            </button>
+            <button type="button" id="language"></button>
+            <button data-view="theme"></button>
+            <button data-view="full"></button>
         </div>
 
         <div id="presentation-controls" class="presentation-controls">
@@ -1402,10 +1697,40 @@
         </div>
     </div>
 
+    <script>language.start();</script>
+
     <!-- MathJax -->
-    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
     <script>
+        // A formula wider than the page is made smaller, so that nothing has to scroll
+        const fitFormulas = () => {
+            const formulas = [...document.querySelectorAll('mjx-container')];
+            for (const formula of formulas) formula.style.fontSize = formula.dataset.size ??= formula.style.fontSize;
+            // Twice: the number of a formula does not get smaller as much as the formula
+            for (let pass = 0; pass < 2; pass++) {
+                const ratios = formulas.map(formula => formula.getAttribute('display') ?
+                    formula.clientWidth / formula.scrollWidth :
+                    formula.closest('p, li, div').clientWidth / formula.getBoundingClientRect().width);
+                formulas.forEach((formula, i) => {
+                    if (ratios[i] > 0 && Number.isFinite(ratios[i]) && ratios[i] < 1) {
+                        formula.style.fontSize = parseFloat(formula.style.fontSize || 100) * ratios[i] * 0.98 + '%';
+                    }
+                });
+            }
+        };
+        let lastViewportWidth = window.innerWidth;
+        let fitFormulasFrame = 0;
+        window.addEventListener('resize', () => {
+            if (window.innerWidth === lastViewportWidth) return;
+            lastViewportWidth = window.innerWidth;
+            if (fitFormulasFrame) return;
+            fitFormulasFrame = requestAnimationFrame(() => {
+                fitFormulasFrame = 0;
+                fitFormulas();
+            });
+        });
+
         MathJax = {
+            startup: { pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(fitFormulas) },
             tex: {
                 inlineMath: [['$', '$'], ['\\(', '\\)']],
                 tags: 'ams',
@@ -1416,9 +1741,12 @@
 
     <script src="js/src/presentation-controller.js"></script>
     <script src="js/src/utils.js"></script>
+    <script src="js/src/icons.js"></script>
     <script src="js/src/cells-structure.js"></script>
     <script src="js/src/ring-plot.js"></script>
+    <script src="js/src/torus-view.js"></script>
     <script src="js/src/tissue-plot.js"></script>
+    <script src="js/src/model-controls.js"></script>
     <script src="js/src/plots-manager.js"></script>
 
 </body>

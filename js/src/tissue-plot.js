@@ -1,10 +1,10 @@
 /**
  * Plots a tissue of cells.
- * @param {Number} idNumber Id of the ring plot.
- * @param {*} inputTissue Tissue of cells.
- * @param {*} inputOptions Options
+ * @param {Number} idNumber Id of the tissue plot.
+ * @param {cellsTissue} inputTissue Tissue of cells.
+ * @param {Object} inputOptions Options.
  */
-let tissuePlot = function (idNumber, inputTissue, inputOptions = []) {
+let tissuePlot = function (idNumber, inputTissue, inputOptions = {}) {
 
     /*_______________________________________
     |   General variables
@@ -21,23 +21,17 @@ let tissuePlot = function (idNumber, inputTissue, inputOptions = []) {
     let tissue;
 
     /**
-     * True if the animation is playing, false if paused.
+     * Updates the plot with a new tissue instance.
+     * @param {cellsTissue} inputTissue Tissue of cells.
      */
-    let isPlaying = false;
+    publicAPIs.updatePlot = (inputTissue) => {
+        tissue = inputTissue;
+    };
 
     /**
-     * Updates the plot.
-     * @param {cellsRing} inputTissue Tissue of cells.
-     * @param {*} options
+     * @returns {cellsTissue} The tissue of cells.
      */
-    publicAPIs.updatePlot = (inputTissue, options = []) => {
-        numOfRings = toDefaultIfUndefined(options.numOfRings, 3);
-        vScale = toDefaultIfUndefined(options.verticalScale, 10);
-        verticalOffsetScale = toDefaultIfUndefined(options.startingPosition, .5);
-        squared = toDefaultIfUndefined(options.squared, false);
-
-        tissue = inputTissue;
-    }
+    publicAPIs.getCells = () => tissue;
 
     // Creates the plot
     publicAPIs.updatePlot(inputTissue, inputOptions);
@@ -61,40 +55,39 @@ let tissuePlot = function (idNumber, inputTissue, inputOptions = []) {
     */
 
     /**
-     * Play/pause button.
-     */
-    let playPause = document.getElementById("play-pause-" + idNumber);
-
-    /**
-     * Next step button.
-     */
-    let skip = document.getElementById("skip-" + idNumber);
-
-    /**
      * Refresh button.
      */
     let refresh = document.getElementById("refresh-" + idNumber);
-
-    playPause.onclick = () => {
-        // Turns play button into pause and viceversa
-        playPause.innerHTML = isPlaying ? "play_arrow" : "pause";
-        // Toggles the animation on and off
-        toggleAnimation();
-    }
-
-    skip.onclick = () => {
-        // Updates the ring status
-        tissue.nextStep();
-        // Draws the ring
-        publicAPIs.drawCells();
-    }
 
     if (refresh !== null) {
         refresh.onclick = () => {
             tissue.resetCells();
             publicAPIs.drawCells();
-        }
+        };
     }
+
+    /**
+     * True when the tissue is displayed as a 3D torus, false for the flat square grid.
+     */
+    let isTorus = false;
+
+    /**
+     * Cached torus renderer reused across square <-> torus toggles.
+     */
+    let torus = null;
+
+    // The opposite sides of the tissue touch, so it closes in a torus
+    addViewButton(document.querySelector("#plot-" + idNumber + " .plot-controls > div"), [
+        { icon: "square", title: ["Vedi il quadrato", "See the square"] },
+        { icon: "torus", title: ["Vedi il toro", "See the torus"] }
+    ], (view) => {
+        isTorus = view == 1;
+        if (isTorus && !torus) {
+            torus = new torusView(canvas);
+        }
+        canvas.classList.toggle("as-torus", isTorus);
+        publicAPIs.drawCells();
+    });
 
     /*_______________________________________
     |   Canvas
@@ -104,9 +97,37 @@ let tissuePlot = function (idNumber, inputTissue, inputOptions = []) {
     const ctx = canvas.getContext('2d');
 
     /**
+     * Offscreen buffer canvas and ImageData used to draw the square grid in a single blit.
+     */
+    const bufferCanvas = document.createElement("canvas");
+    const bufferCtx = bufferCanvas.getContext("2d");
+    let bufferImage = null;
+    let bufferGridSize = 0;
+
+    /**
      * Device dpi.
      */
     let dpi;
+
+    /**
+     * Parses a CSS hex color string into an [r, g, b] byte tuple.
+     * @param {String} hex Hex color string (#rgb or #rrggbb).
+     * @returns {Array<Number>} RGB components in [0, 255].
+     */
+    function parseHexColor(hex) {
+        if (hex.length === 4) {
+            return [
+                parseInt(hex[1] + hex[1], 16),
+                parseInt(hex[2] + hex[2], 16),
+                parseInt(hex[3] + hex[3], 16)
+            ];
+        }
+        return [
+            parseInt(hex.slice(1, 3), 16),
+            parseInt(hex.slice(3, 5), 16),
+            parseInt(hex.slice(5, 7), 16)
+        ];
+    }
 
     /**
      * Resize the canvas to fill the HTML canvas element.
@@ -122,95 +143,106 @@ let tissuePlot = function (idNumber, inputTissue, inputOptions = []) {
         canvas.setAttribute('height', Math.round(minDim * dpi));
         canvas.setAttribute('width', Math.round(minDim * dpi));
 
-        // Saves the width and height of the resized canvas, multiplied by dpi?
+        // Saves the width and height of the resized canvas
         width = Math.round(canvas.offsetWidth * dpi);
         height = Math.round(canvas.offsetHeight * dpi);
 
         // Disable interpolation
         ctx.imageSmoothingEnabled = false;
-    }
+    };
 
     /*_______________________________________
     |   Animation
     */
 
-    /**
-     * Toggles the animation on and off.
-     */
-    function toggleAnimation() {
-        isPlaying = !isPlaying;
-        if (isPlaying) {
-            // Starts the animation
-            requestAnimationFrame(animate);
-        }
-    }
-
-    /**
-     * A (probably poor) implementation of the pause-able loop.
-     * @returns Early return if not playing.
-     */
-    function animate() {
-        if (!isPlaying) {
-            return;
-        }
-        // Updates the ring status
+    const animation = plotAnimation(idNumber, canvas, () => {
+        // Updates the tissue
         tissue.nextStep();
-        // Draws the ring
+        // Draws the tissue
         publicAPIs.drawCells();
-        // Keeps executing this function
-        requestAnimationFrame(animate);
-    }
-
-    document.addEventListener('keydown', (e) => {
-        if (document.activeElement === canvas) {
-            switch (e.code) {
-                case "KeyN":
-                    tissue.nextStep();
-                    publicAPIs.drawCells();
-                    break;
-                case "KeyP":
-                    // Turns play button into pause and viceversa
-                    playPause.innerHTML = isPlaying ? "play_arrow" : "pause";
-                    toggleAnimation();
-            }
-        }
     });
 
+    publicAPIs.play = animation.play;
+
     /**
-     * Draws the cells of the ring.
+     * Draws the cells of the tissue.
      */
     publicAPIs.drawCells = () => {
-        let grid = tissue.getCells();
-        const gridSize = grid.length;
-
-        const cellSize = width / gridSize;
+        const grid = tissue.getCells();
 
         // Clears the canvas
         ctx.clearRect(0, 0, width, height);
 
+        if (isTorus) {
+            torus.draw(ctx, grid);
+            return;
+        }
+
+        const gridSize = grid.size;
+        if (bufferGridSize !== gridSize) {
+            bufferGridSize = gridSize;
+            bufferCanvas.width = gridSize;
+            bufferCanvas.height = gridSize;
+            bufferImage = bufferCtx.createImageData(gridSize, gridSize);
+        }
+
+        const data = bufferImage.data;
+        const xBuf = grid.x;
+        const yBuf = grid.y;
+        const [r, g, b] = parseHexColor(themeColor("primary"));
+
         for (let i = 0; i < gridSize; i++) {
+            const rowOffset = i * gridSize;
             for (let j = 0; j < gridSize; j++) {
-                const x = grid[i][j].x;
-                const y = grid[i][j].y;
-                const alpha = 1 - (x - y);
+                const idx = rowOffset + j;
+                let alpha = 1 - (xBuf[idx] - yBuf[idx]);
+                if (alpha < 0) alpha = 0;
+                else if (alpha > 1) alpha = 1;
 
-                const xPos = Math.round(i * cellSize);
-                const yPos = Math.round(j * cellSize)
-
-                ctx.fillStyle = "rgba(0, 0, 0, " + alpha + ")";
-                ctx.fillRect(
-                    xPos, yPos,
-                    Math.round((i + 1) * cellSize) - xPos,
-                    Math.round((j + 1) * cellSize) - yPos
-                );
+                const pixel = (j * gridSize + i) * 4;
+                data[pixel] = r;
+                data[pixel + 1] = g;
+                data[pixel + 2] = b;
+                data[pixel + 3] = Math.round(alpha * 255);
             }
         }
 
-    }
+        bufferCtx.putImageData(bufferImage, 0, 0);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(bufferCanvas, 0, 0, width, height);
+    };
+
+    /*_______________________________________
+    |   Torus rotation
+    */
+
+    /**
+     * Last recorded pointer coordinates for touch-compatible drag deltas.
+     */
+    let lastPointerX = 0;
+    let lastPointerY = 0;
+
+    // The torus turns with the mouse or with a finger
+    canvas.addEventListener("pointerdown", (e) => {
+        if (!isTorus) return;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+        canvas.setPointerCapture(e.pointerId);
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+        if (!isTorus || !canvas.hasPointerCapture(e.pointerId)) return;
+        const dx = (e.clientX - lastPointerX) / canvas.offsetWidth;
+        const dy = (e.clientY - lastPointerY) / canvas.offsetWidth;
+        lastPointerX = e.clientX;
+        lastPointerY = e.clientY;
+        torus.turn(dx, dy);
+        publicAPIs.drawCells();
+    });
 
     publicAPIs.resizeCanvas();
     publicAPIs.drawCells();
 
     // Returns public methods
     return publicAPIs;
-}
+};
