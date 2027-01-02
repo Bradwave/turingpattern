@@ -20,10 +20,24 @@ const constrain = (value, min, max) => {
 }
 
 /**
+ * Cache of CSS custom property values for the active theme.
+ */
+let themeColorCache = {};
+window.addEventListener("themechange", () => {
+    themeColorCache = {};
+});
+
+/**
+ * Returns the resolved value of a CSS custom property for the current theme.
  * @param {String} name Name of a color, in the css.
  * @returns {String} The color in the current theme.
  */
-const themeColor = (name) => getComputedStyle(document.documentElement).getPropertyValue("--" + name).trim();
+const themeColor = (name) => {
+    if (!(name in themeColorCache)) {
+        themeColorCache[name] = getComputedStyle(document.documentElement).getPropertyValue("--" + name).trim();
+    }
+    return themeColorCache[name];
+};
 
 /**
  * Adds the button that changes how a plot looks. Its icon is the view it goes to.

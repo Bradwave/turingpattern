@@ -860,12 +860,12 @@ input.input-box {
     transition: all .3 ease-in-out;
 }
 
-input.input-box:active {
-    border-color: #B01A00;
+input.input-box:active, input.input-box:focus {
+    border-color: var(--accent);
 }
 
 input.input-box:hover {
-    border-color: #d43417;
+    border-color: color-mix(in srgb, var(--accent) 80%, var(--primary));
 }
 
 /* Hides arrows of input box */

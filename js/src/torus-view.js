@@ -1,10 +1,13 @@
 /**
- * A square grid of cells seen on a torus, which is what it becomes when its opposite sides touch.
- * The shape is computed once: for every pixel, which point of the grid is there and how much light it gets.
- * To turn the torus it's enough to move the grid along it.
- * @param {*} canvas Canvas, a square.
+ * Renders a square grid of cells mapped onto a 3D torus, reflecting its periodic boundary conditions.
+ * The torus geometry is ray-marched once per canvas size; rotating the torus only shifts the UV lookup.
+ * @param {HTMLCanvasElement} canvas Square canvas element.
  */
 let torusView = function (canvas) {
+
+    /*_______________________________________
+    |   General variables
+    */
 
     /**
      * Public methods.
@@ -12,107 +15,166 @@ let torusView = function (canvas) {
     let publicAPIs = {};
 
     /**
-     * Radius of the ring and of its section, with the canvas going from -1 to 1. Inclination, in radians.
+     * Torus geometry parameters in normalized [-1, 1] canvas coordinates and inclination in radians.
      */
-    const ringRadius = .64, tubeRadius = .32, tilt = .85;
+    const ringRadius = 0.64;
+    const tubeRadius = 0.32;
+    const tilt = 0.85;
 
     /**
-     * Turns done by the user, along the ring and around the tube.
+     * User-controlled UV offsets along the major ring and around the tube cross-section.
      */
-    let turnAlong = 0, turnAround = 0;
+    let turnAlong = 0;
+    let turnAround = 0;
 
     /**
-     * Size in pixels of the computed shape.
+     * Side length in pixels of the precomputed torus map.
      */
     let size = 0;
 
     /**
-     * For every pixel: position along the ring and around the tube (from 0 to 1), light, opacity (from 0 to 255).
+     * Per-pixel UV coordinates (along, around), shading factor (light), alpha (opacity),
+     * and compact list of non-transparent pixel indices (opaquePixels).
      */
-    let along, around, light, opacity;
+    let along;
+    let around;
+    let light;
+    let opacity;
+    let opaquePixels;
 
+    /**
+     * Cached ImageData buffer written on every frame.
+     */
     let image;
 
     /**
-     * Finds the torus behind every pixel, going forward by the distance from it.
+     * Precomputes the torus surface intersection, UV coordinates, lighting, and opacity for every pixel.
      */
     function computeShape() {
         size = canvas.width;
-        [along, around, light, opacity] = [0, 0, 0, 0].map(() => new Float32Array(size * size));
+        const totalPixels = size * size;
+
+        along = new Float32Array(totalPixels);
+        around = new Float32Array(totalPixels);
+        light = new Float32Array(totalPixels);
+        opacity = new Uint8Array(totalPixels);
         image = new ImageData(size, size);
 
-        const [sin, cos] = [Math.sin(tilt), Math.cos(tilt)];
+        const sinTilt = Math.sin(tilt);
+        const cosTilt = Math.cos(tilt);
         const pixel = 2 / size;
+        const invTwoPi = 1 / (2 * Math.PI);
+
+        // Tight screen-space bounding box of the tilted torus, padded by one pixel for anti-aliasing
+        const maxPx = ringRadius + tubeRadius + pixel;
+        const maxPy = ringRadius * Math.abs(cosTilt) + tubeRadius + pixel;
+
+        const tempOpaque = new Uint32Array(totalPixels);
+        let opaqueCount = 0;
 
         for (let row = 0; row < size; row++) {
+            const py = 1 - (row + 0.5) * pixel;
+            if (Math.abs(py) > maxPy) continue;
+
+            const rowOffset = row * size;
             for (let column = 0; column < size; column++) {
-                const px = (column + .5) * pixel - 1, py = 1 - (row + .5) * pixel;
+                const px = (column + 0.5) * pixel - 1;
+                if (Math.abs(px) > maxPx) continue;
 
-                let depth = -1.2, closest = Infinity, x, y, z, fromRing, distance;
-                for (let i = 0; i < 120 && depth < 1.2; i++) {
-                    // From the screen to the space of the torus, which lies on the plane z = 0
-                    x = px;
-                    y = py * cos + depth * sin;
-                    z = py * sin - depth * cos;
+                let depth = -1.2;
+                let closest = Infinity;
+                let x = px;
+                let y = 0;
+                let z = 0;
+                let radialDist = 0;
+                let fromRing = 0;
+                let distance = 0;
 
-                    fromRing = Math.hypot(x, y) - ringRadius;
-                    distance = Math.hypot(fromRing, z) - tubeRadius;
-                    closest = Math.min(closest, distance);
-                    if (distance < .00002) break;
+                for (let step = 0; step < 120 && depth < 1.2; step++) {
+                    // Transform from screen space to torus space (lying on z = 0)
+                    y = py * cosTilt + depth * sinTilt;
+                    z = py * sinTilt - depth * cosTilt;
+
+                    radialDist = Math.sqrt(x * x + y * y);
+                    fromRing = radialDist - ringRadius;
+                    distance = Math.sqrt(fromRing * fromRing + z * z) - tubeRadius;
+                    if (distance < closest) closest = distance;
+                    if (distance < 0.00002) break;
                     depth += distance;
                 }
 
-                // The border fades within a pixel
+                // Anti-alias the silhouette within a single pixel
                 if (closest > pixel) continue;
-                const k = row * size + column;
-                opacity[k] = 255 * Math.min(1, 1 - closest / pixel);
-                along[k] = Math.atan2(y, x) / (2 * Math.PI) + 1;
-                around[k] = Math.atan2(z, fromRing) / (2 * Math.PI) + 1;
 
-                // The light comes from the eye: the less a point faces it, the darker it is
-                const r = Math.hypot(x, y), t = tubeRadius;
-                const facing = -(fromRing / t * y / r * sin - z / t * cos);
-                light[k] = .45 + .55 * Math.max(0, facing);
+                const alpha = Math.round(255 * Math.min(1, 1 - closest / pixel));
+                if (alpha <= 0) continue;
+
+                const k = rowOffset + column;
+                opacity[k] = alpha;
+                along[k] = Math.atan2(y, x) * invTwoPi + 1;
+                around[k] = Math.atan2(z, fromRing) * invTwoPi + 1;
+
+                // Headlight shading from the viewer's direction
+                const facing = -((fromRing / tubeRadius) * (y / radialDist) * sinTilt - (z / tubeRadius) * cosTilt);
+                light[k] = 0.45 + 0.55 * Math.max(0, facing);
+
+                tempOpaque[opaqueCount++] = k;
             }
         }
+
+        opaquePixels = tempOpaque.slice(0, opaqueCount);
     }
 
     /**
-     * Draws the cells.
-     * @param {*} ctx Context of the canvas.
-     * @param {*} grid Cells.
+     * Draws the tissue concentrations onto the precomputed torus silhouette.
+     * @param {CanvasRenderingContext2D} ctx Canvas 2D rendering context.
+     * @param {{ size: Number, x: Float32Array, y: Float32Array }} grid Flat cell concentration buffers.
      */
     publicAPIs.draw = (ctx, grid) => {
-        if (size != canvas.width) computeShape();
+        if (size !== canvas.width) computeShape();
 
-        const n = grid.length, { data } = image;
-        // On white a dark cell is ink, on black it's light: in the middle there is the grey of the background
+        const n = grid.size;
+        const xBuf = grid.x;
+        const yBuf = grid.y;
+        const data = image.data;
         const isDark = document.documentElement.dataset.theme === "dark";
 
-        for (let k = 0; k < along.length; k++) {
-            if (opacity[k] == 0) continue;
+        for (let idx = 0; idx < opaquePixels.length; idx++) {
+            const k = opaquePixels[idx];
+            const i = Math.floor(((along[k] + turnAlong) % 1) * n);
+            const j = Math.floor(((around[k] + turnAround) % 1) * n);
+            const cellIndex = i * n + j;
 
-            const i = Math.floor((along[k] + turnAlong) % 1 * n), j = Math.floor((around[k] + turnAround) % 1 * n);
-            const cell = grid[i][j];
-            const ink = 1 - constrain(cell.x - cell.y, 0, 1);
-            const tone = isDark ? (.16 + .84 * ink) * light[k] : (1 - .88 * ink) * (.35 + .65 * light[k]);
+            let diff = xBuf[cellIndex] - yBuf[cellIndex];
+            if (diff < 0) diff = 0;
+            else if (diff > 1) diff = 1;
+            const ink = 1 - diff;
 
-            data[4 * k] = data[4 * k + 1] = data[4 * k + 2] = 255 * tone;
-            data[4 * k + 3] = opacity[k];
+            const tone = isDark
+                ? (0.16 + 0.84 * ink) * light[k]
+                : (1 - 0.88 * ink) * (0.35 + 0.65 * light[k]);
+
+            const shade = tone * 255;
+            const offset = k * 4;
+            data[offset] = shade;
+            data[offset + 1] = shade;
+            data[offset + 2] = shade;
+            data[offset + 3] = opacity[k];
         }
+
         ctx.putImageData(image, 0, 0);
-    }
+    };
 
     /**
-     * Turns the torus.
-     * @param {Number} dx Movement to the right, in parts of the canvas.
-     * @param {Number} dy Movement down.
+     * Rotates the torus texture offsets according to pointer movement.
+     * @param {Number} dx Horizontal displacement, as a fraction of canvas width.
+     * @param {Number} dy Vertical displacement, as a fraction of canvas width.
      */
     publicAPIs.turn = (dx, dy) => {
-        turnAlong = (turnAlong + 1 - dx * .5 % 1) % 1;
-        turnAround = (turnAround + 1 + dy * .8 % 1) % 1;
-    }
+        turnAlong = (turnAlong + 1 - (dx * 0.5) % 1) % 1;
+        turnAround = (turnAround + 1 + (dy * 0.8) % 1) % 1;
+    };
 
     // Returns public methods
     return publicAPIs;
-}
+};

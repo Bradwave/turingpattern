@@ -126,6 +126,10 @@ let presentationController = new function () {
         });
 
         document.addEventListener('keydown', (e) => {
+            const target = e.target;
+            if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.tagName === "SELECT" || target.isContentEditable)) {
+                return;
+            }
             switch (e.code) {
                 case "KeyS":
                     // Toggles the presentation on and off

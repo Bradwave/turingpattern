@@ -4,7 +4,7 @@
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=0.5, maximum-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=0.5">
 
     <meta name="description" content="Turing Pattern">
     <meta name="keywords" content="maths, turing pattern, educational">
@@ -1434,7 +1434,6 @@
                     \end{cases}
                     \]
                 </p>
-                <p lang="en">{1}</p>
                 <div class="examples" id="ring-examples"></div>
                 <div class="plot-container pinned" id="plot-16">
                     <canvas class="ring-plot" id="canvas-16" tabindex="16" style="height: 150px;"></canvas>
@@ -1707,16 +1706,28 @@
             const formulas = [...document.querySelectorAll('mjx-container')];
             for (const formula of formulas) formula.style.fontSize = formula.dataset.size ??= formula.style.fontSize;
             // Twice: the number of a formula does not get smaller as much as the formula
-            for (let i = 0; i < 2; i++) {
+            for (let pass = 0; pass < 2; pass++) {
                 const ratios = formulas.map(formula => formula.getAttribute('display') ?
                     formula.clientWidth / formula.scrollWidth :
                     formula.closest('p, li, div').clientWidth / formula.getBoundingClientRect().width);
                 formulas.forEach((formula, i) => {
-                    if (ratios[i] < 1) formula.style.fontSize = parseFloat(formula.style.fontSize || 100) * ratios[i] * 0.98 + '%';
+                    if (ratios[i] > 0 && Number.isFinite(ratios[i]) && ratios[i] < 1) {
+                        formula.style.fontSize = parseFloat(formula.style.fontSize || 100) * ratios[i] * 0.98 + '%';
+                    }
                 });
             }
         };
-        window.addEventListener('resize', fitFormulas);
+        let lastViewportWidth = window.innerWidth;
+        let fitFormulasFrame = 0;
+        window.addEventListener('resize', () => {
+            if (window.innerWidth === lastViewportWidth) return;
+            lastViewportWidth = window.innerWidth;
+            if (fitFormulasFrame) return;
+            fitFormulasFrame = requestAnimationFrame(() => {
+                fitFormulasFrame = 0;
+                fitFormulas();
+            });
+        });
 
         MathJax = {
             startup: { pageReady: () => MathJax.startup.defaultPageReady().then(() => document.fonts.ready).then(fitFormulas) },

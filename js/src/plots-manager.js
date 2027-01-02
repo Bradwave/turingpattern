@@ -455,7 +455,10 @@ let plotsManager = new function () {
 
         if (!id || tissueStart.includes(id)) {
             // New cells, with the same values
-            tissueModel.updatePlot(new cellsTissue(valuesOf(tissueControls, [...tissueStart, ...tissueModelValues])));
+            const options = valuesOf(tissueControls, [...tissueStart, ...tissueModelValues]);
+            options.numberOfCells = Math.round(options.numberOfCells);
+            options.reps = Math.round(options.reps);
+            tissueModel.updatePlot(new cellsTissue(options));
         }
         tissueModel.drawCells();
     }
